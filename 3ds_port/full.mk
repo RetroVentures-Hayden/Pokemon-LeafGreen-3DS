@@ -249,16 +249,16 @@ build/maps.s build/map_layouts.inc $(ROMFS_MAP_OUT) &: $(SCRIPTS)/gen_map_data.p
 $(ROMFS_ASSET_OUTS) &: $(TARGET).elf $(SCRIPTS)/gen_asset_table.py
 	@mkdir -p romfs/assets
 	"$(PYTHON)" $(SCRIPTS)/gen_asset_table.py --port-dir . --map build/$(TARGET).map \
-		--fs-dir romfs --uri-prefix ""
+		--fs-dir romfs --uri-prefix "" --game-version $(GAME_VERSION)
 	"$(PYTHON)" scripts/verify_assets.py --fs-dir romfs
 
 # The reserved region must exist before the link; the payload needs the link.
 build/3ds_script_blob.s build/3ds_script_keep.s &: $(SCRIPT_DATA_OBJS) scripts/gen_script_bundle.py \
 		scripts/ctr_bundle.py
-	"$(PYTHON)" scripts/gen_script_bundle.py --port-dir . --blob
+	"$(PYTHON)" scripts/gen_script_bundle.py --port-dir . --blob --elf $(TARGET).elf
 
 build/3ds_song_blob.s: $(ROOT_SONG_OBJS) scripts/gen_sound_bundle.py scripts/ctr_bundle.py
-	"$(PYTHON)" scripts/gen_sound_bundle.py --port-dir . --blob
+	"$(PYTHON)" scripts/gen_sound_bundle.py --port-dir . --blob --elf $(TARGET).elf
 
 build/root/3ds_script_%.o: build/3ds_script_%.s
 	@mkdir -p $(dir $@)
@@ -270,12 +270,12 @@ build/root/3ds_song_blob.o: build/3ds_song_blob.s
 
 $(ROMFS_SCRIPT_OUTS) &: $(TARGET).elf $(SCRIPT_DATA_OBJS) scripts/gen_script_bundle.py
 	@mkdir -p romfs/scripts
-	"$(PYTHON)" scripts/gen_script_bundle.py --port-dir . --bundle --out-dir romfs/scripts
+	"$(PYTHON)" scripts/gen_script_bundle.py --port-dir . --bundle --out-dir romfs/scripts --elf $(TARGET).elf
 	"$(PYTHON)" scripts/verify_scripts.py --elf $(TARGET).elf --out-dir romfs/scripts
 
 $(ROMFS_SOUND_OUTS) &: $(TARGET).elf $(ROOT_SONG_OBJS) scripts/gen_sound_bundle.py
 	@mkdir -p romfs/sound
-	"$(PYTHON)" scripts/gen_sound_bundle.py --port-dir . --bundle --out-dir romfs/sound
+	"$(PYTHON)" scripts/gen_sound_bundle.py --port-dir . --bundle --out-dir romfs/sound --elf $(TARGET).elf
 	"$(PYTHON)" scripts/verify_scripts.py --elf $(TARGET).elf --out-dir romfs/sound \
 		--tag verify_songs --magic C3AB --payload songs.bin --reloc songs.rel \
 		--blob-symbol __ctr_song_blob --require mus_dummy --require mus_pallet

@@ -1,12 +1,12 @@
 # makerom spec of the HOME Menu forwarder (see Makefile).
 BasicInfo:
-  Title                   : "FireRed3DS"
-  ProductCode             : "CTR-H-FR3D"
+  Title                   : "LeafGreen3DS"
+  ProductCode             : "CTR-H-LG3D"
   Logo                    : Homebrew
 
 TitleInfo:
   Category                : Application
-  UniqueId                : 0xF4ED3
+  UniqueId                : 0x1EAF3
 
 Option:
   UseOnSD                 : true

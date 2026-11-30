@@ -3,6 +3,7 @@
 #include <string.h>
 #include "global.h"
 #include "3ds_platform.h"
+#include "3ds_data.h"
 #include "3ds_audio.h"
 #include "3ds_emu_regs.h"
 #include "3ds_bottom.h"
@@ -57,7 +58,7 @@ void CtrEmu_EndVBlank(void)
 #ifdef CTR_INPUT_SCRIPT
 /*
  * Test input, for driving the game without anyone at the keys:
- * sdmc:/3ds/firered3ds/keys.txt, one press per line,
+ * the data dir's keys.txt, one press per line,
  *     <frame> <BUTTON>[+<BUTTON>...] [frames held, default 4]
  * with BUTTON one of A B SELECT START RIGHT LEFT UP DOWN R L, and '#'
  * starting a comment. The presses are held over the real keys.
@@ -87,7 +88,7 @@ static u16 ScriptButton(const char *name)
 
 static void LoadInputScript(void)
 {
-    FILE *file = fopen("sdmc:/3ds/firered3ds/keys.txt", "r");
+    FILE *file = fopen(CTR_DATA_DIR "keys.txt", "r");
     char line[128];
 
     sScriptLoaded = true;

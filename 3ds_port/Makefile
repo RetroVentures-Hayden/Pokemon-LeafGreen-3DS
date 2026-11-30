@@ -16,18 +16,32 @@ LDFLAGS := $(ARCH) -L$(CTRULIB)/lib
 # (The Emerald port's GPU compositor wraps GX_* and GSPGPU_FlushDataCache here;
 # the software presenter needs none of it.)
 LIBS := -lctru -lm
+# The build the game units are compiled as (pokefirered's Makefile:
+# GAME_VERSION, GAME_REVISION, GAME_LANGUAGE). upstream.lock pins rev 1.
+# This fork is the LeafGreen project: build it with GAME_VERSION=LEAFGREEN.
+GAME_VERSION ?= FIRERED
+GAME_REVISION ?= 1
+GAME_LANGUAGE ?= ENGLISH
+# Each game gets its own executable name and SMDH identity, and (through
+# GAME_VERSION_$(GAME_VERSION) in the compile flags, which 3ds_data.h and
+# port_rom.h select on) its own ROM identity and SD-card data folder, so a
+# FireRed and a LeafGreen install never collide.
+ifeq ($(GAME_VERSION),LEAFGREEN)
+TARGET := leafgreen3ds
+APP_TITLE := Pokémon LeafGreen 3DS
+# File names of the release executable (no spaces).
+APP_FILE := LeafGreen3DS
+APP_AUTHOR := RetroVentures-Hayden
+else
 TARGET := firered3ds
 APP_TITLE := Pokemon FireRed 3DS
 # File names of the release executable (no spaces).
 APP_FILE := FireRed3DS
-APP_DESCRIPTION := Native port for Nintendo 3DS
 APP_AUTHOR := pokefirered-3ds
+endif
+APP_DESCRIPTION := Native port for Nintendo 3DS
 APP_VERSION := 0.6.0
-# The FireRed build the game units are compiled as (pokefirered's Makefile:
-# GAME_VERSION, GAME_REVISION, GAME_LANGUAGE). upstream.lock pins rev 1.
-GAME_VERSION ?= FIRERED
-GAME_REVISION ?= 1
-GAME_LANGUAGE ?= ENGLISH
+CPPFLAGS += -DGAME_VERSION_$(GAME_VERSION)
 # 1: this 3DSX carries its game data in its own RomFS (development builds).
 # The release target always builds an executable without it.
 EMBED_DATA ?= 1
@@ -48,6 +62,7 @@ LIBS := -lcitro2d -lcitro3d $(LIBS)
 OBJECTS := $(patsubst src/%.c,build/%.o,$(SOURCES))
 GAMEFLAGS := -DPORTABLE -DPLATFORM_3DS -D__3DS__ -DMODERN=1 -DUBFIX -D__INTELLISENSE__
 GAMEFLAGS += -D$(GAME_VERSION) -DREVISION=$(GAME_REVISION) -D$(GAME_LANGUAGE)
+GAMEFLAGS += -DGAME_VERSION_$(GAME_VERSION)
 GAMEFLAGS += -iquote include -iquote ../include -iquote ../include/constants -iquote ..
 # VOXEL=0 compiles the voxel overworld out entirely. Off until the FireRed
 # voxel world exists.
@@ -170,6 +185,15 @@ EMBED_MARKER :=
 $(shell rm -f romfs/data.embedded)
 endif
 
+# The RomFS boot marker names this build's own file stem (APP_FILE), and
+# CtrFs_Init checks the RomFS against the same name compiled in, so the
+# marker is generated rather than committed per game. The cmp guard (the
+# build/config pattern above) keeps an unchanged marker from repacking.
+romfs/boot.txt: FORCE
+	@printf '%s RomFS v1\n' '$(APP_FILE)' > $@.tmp
+	@cmp -s $@.tmp $@ || cp $@.tmp $@
+	@rm -f $@.tmp
+
 $(TARGET).3dsx: build/$(TARGET)_3dsx.elf $(TARGET).smdh romfs/boot.txt $(ROMFS_DATA_OUTS) romfs/engine/abi.bin $(EMBED_MARKER)
 	$(DEVKITPRO)/tools/bin/3dsxtool $< $@ --smdh=$(TARGET).smdh --romfs=romfs
 
@@ -186,9 +210,9 @@ release: build/$(TARGET)_3dsx.elf $(TARGET).smdh romfs/boot.txt $(ROMFS_DATA_OUT
 # The data pack, built from this tree's own staging: the release path, tested
 # without the builder.
 pak: romfs/engine/abi.bin
-	"$(PYTHON)" $(SCRIPTS)/staging.py pak --romfs romfs --out build/firered3ds.pak
+	"$(PYTHON)" $(SCRIPTS)/staging.py pak --romfs romfs --out build/$(TARGET).pak
 
-# Loose game data for sdmc:/3ds/firered3ds/devdata/ (see tools/dev_assets.py).
+# Loose game data for the data folder's devdata/ (see tools/dev_assets.py).
 devdata: romfs/engine/abi.bin
 	"$(PYTHON)" $(SCRIPTS)/staging.py devdata --romfs romfs --out build/devdata
 

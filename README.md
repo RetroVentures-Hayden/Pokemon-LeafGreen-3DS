@@ -1,25 +1,30 @@
-<p align="center">
-  <img src="3ds_port/assets/artwork/FireRed%203DS.png" alt="FireRed 3DS" width="560">
-</p>
+# Pokémon LeafGreen 3DS (voxel)
 
-# Pokémon FireRed 3DS (voxel)
-
-A native Nintendo 3DS port of Pokémon FireRed that uses both screens, with an
-HD-2D style voxel world. It is built from the
-[pret/pokefirered](https://github.com/pret/pokefirered) decompilation on the
-technical groundwork of
+A native Nintendo 3DS port of Pokémon LeafGreen that uses both screens, with
+an HD-2D style voxel world — the LeafGreen variant of
+[Pokémon FireRed 3DS](https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS)
+by [NachoGonzalez2001](https://github.com/NachoGonzalez2001), maintained here
+by [RetroVentures-Hayden](https://github.com/RetroVentures-Hayden). It is
+built from the [pret/pokefirered](https://github.com/pret/pokefirered)
+decompilation on the technical groundwork of
 [Pokémon Emerald 3Ds Dual Screen](https://github.com/ZallaxDev/pokeemerald-3Ds-dualscreen).
 
 **This repository and its releases do not contain the game.** You need your
-own dump of your own Pokémon FireRed cartridge.
+own dump of your own Pokémon LeafGreen cartridge.
 
-**Website and web builder:
-[nachogonzalez2001.github.io/Pokemon-FireRed-3DS](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/)**,
-to build the game in your browser from your ROM, with nothing to install. Its
-[guide](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/guide.html)
-lists where every wild Pokémon lives in this version.
+**Status:** the LeafGreen engine builds and packages from this tree
+(`GAME_VERSION=LEAFGREEN`, a development build with its data embedded), with
+its own title, ROM identity and SD-card folder. What does not exist yet is
+the player-facing half: the data-pack recipe and builder support for a
+LeafGreen ROM are still in progress, so there is nothing to install yet —
+see [Install (players)](#install-players). The original project's website
+and web builder (FireRed only) are at
+[nachogonzalez2001.github.io/Pokemon-FireRed-3DS](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/).
 
 ## Screenshots
+
+The screenshots show the engine's Kanto world, taken with the FireRed build;
+the LeafGreen build renders the same world.
 
 <p align="center">
   <img src="docs/screenshots/dual-screen.png" alt="Cerulean City with Charmeleon following on the top screen, the region map, party and menu on the bottom screen" width="400">
@@ -80,7 +85,9 @@ that passes in 24 minutes, or stays off - OPTIONS > DAY/NIGHT):
   walks behind you, in eight directions, in Mystery Dungeon style (see below).
 - **Renewed wild Pokémon**: every non-legendary Pokémon of the first three
   generations lives somewhere in Kanto or the Sevii Islands, by level and
-  habitat, and the National Pokédex is open from the start.
+  habitat, and the National Pokédex is open from the start. (So far this
+  covers the FireRed tables; the LeafGreen build still plays with the
+  original game's encounters — renewing them is planned.)
 - **Visible wild Pokémon** (optional, OPTIONS > VISIBLE WILD): instead of
   random encounters, up to 2, 4 or 6 wild Pokémon wander the grass, caves and
   water in Mystery Dungeon style; touch one to battle it.
@@ -95,50 +102,27 @@ that passes in 24 minutes, or stays off - OPTIONS > DAY/NIGHT):
 
 ## Install (players)
 
-**In your browser (any system).** Open the
-[web builder](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/build.html),
-choose your ROM (see [Languages](#languages)) and it makes a ZIP with the
-`3ds` folder to copy to the root of the SD card. The ROM is read on your
-device and never uploaded; the first build takes a few minutes.
+**There is no player install of LeafGreen yet.** The LeafGreen engine builds
+and packages from this tree (see [Build (developers)](#build-developers)),
+but the step that turns a player's own LeafGreen ROM into the game's data
+pack — the recipe, and the builder wiring that consumes it — is still in
+progress:
 
-**On Windows**, the same builder as a program that installs straight to the
-SD card:
+- The builder in `builder/`, and the upstream web builder, still only accept
+  Pokémon FireRed ROMs. Pointing one at a LeafGreen ROM gets a polite
+  refusal, not a LeafGreen install.
+- There are no LeafGreen releases to download here yet.
 
-1. Download `FireRed3DS-v<version>-Windows.zip` from the
-   [Releases](../../releases) page and extract it.
-2. Run `FireRed3DS-Builder.exe`, choose your ROM (see
-   [Languages](#languages)) and your 3DS's SD card. The builder generates the game's data from your ROM on your computer
-   and installs it in `/3ds/firered3ds/`. The ROM is never uploaded or copied.
-3. Start the game from the Homebrew Launcher, or install
-   `FireRed3DS-Forwarder.cia` once with FBI for a HOME Menu icon (it starts
-   the installed game, so updates don't need a new CIA).
+When the install exists it will use LeafGreen's own identity, separate from
+any FireRed install on the same card: folder `/3ds/leafgreen3ds/`,
+executable `LeafGreen3DS.3dsx`, data pack `leafgreen3ds.pak`, save
+`leafgreen3ds.sav`, and a forwarder CIA with its own title ID (UniqueId
+`0x1EAF3`). Like the original it will need a 3DS / 2DS family console with
+custom firmware (Luma3DS).
 
-Needs a 3DS / 2DS family console with custom firmware (Luma3DS). For sound,
-the console needs `/3ds/dspfirm.cdc`, dumped once from your own console with
-the DSP1 homebrew; without it the game plays without sound.
-
-**On the Azahar emulator**, copy the same `3ds` folder into Azahar's SD folder
-(File > Open Azahar Folder, then `sdmc`) and open
-`sdmc/3ds/firered3ds/FireRed3DS.3dsx`. Sound works there without
-`dspfirm.cdc` (since v0.5.2).
-
-Saves are in
-`/3ds/firered3ds/firered3ds.sav`, in the GBA's format: the same 128 KB file
-moves between the 3DS, GBA emulators and a cartridge dump. (v0.2.3 converts a
-save from an earlier version once, keeping the original as
-`firered3ds.sav.bak`.)
-
-**Linux, macOS or a Chromebook (Linux).** The builder is plain Python: with
-Python 3.11+ and Pillow, use the `payload` folder from the release ZIP and the
-builder's sources from the same version:
-
-```
-git clone --branch v<version> https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS
-cd Pokemon-FireRed-3DS/builder
-python3 -m firered3ds_builder --payload /path/to/FireRed3DS-v<version>-Windows/payload     build --rom /path/to/firered.gba --output out
-```
-
-then copy `out/3ds` to the root of the SD card.
+For the finished, installable FireRed version, see the original project,
+[NachoGonzalez2001/Pokemon-FireRed-3DS](https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS),
+and its [web builder](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/build.html).
 
 **The Pokémon that follows you.** Its sprites come from
 [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab), most of them Spike
@@ -149,25 +133,18 @@ and `followers-credits.txt`, every artist credited, next to the game. Without
 them the game works the same, without its follower; it can be turned off in
 OPTIONS (3D FOLLOWER).
 
-### Languages
+### Target ROM
 
-The game comes out in the language of your cartridge. These clean dumps are
-supported, each with its own build in the release; the builder picks it from
-the ROM:
+The LeafGreen build is made for one cartridge:
 
 | Cartridge | Language | SHA-1 |
 |---|---|---|
-| Pokémon FireRed (USA, Rev 1) | English | `dd5945db9b930750cb39d00c84da8571feebf417` |
-| Pokémon Edición Rojo Fuego (Spain) | Spanish | `ab8f6bfe0ccdaf41188cd015c8c74c314d02296a` |
-| Pokémon Version Rouge Feu (France) | French | `fc663907256f06a3a09e2d6b967bc9af4919f111` |
-| Pokémon Feuerrote Edition (Germany) | German | `18a3758ceeef2c77b315144be2c3910d6f1f69fe` |
-| Pokémon Versione Rosso Fuoco (Italy) | Italian | `66a9d415205321376b4318534c0dce5f69d28362` |
+| Pokémon LeafGreen (USA, Rev 1) | English | `7862c67bdecbe21d1d69ce082ce34327e1c6ed5e` |
 
-All the game's text, names and pictures come from your ROM. The port's own
-additions (the Mega Evolution names, abilities, battle messages and the
-dialogue of the Mega Stone and Mega Ring gifts, and the bottom screen) are
-translated in `3ds_port/lang/`. The Easy Chat words stay in English for now.
-Saves work across languages: the save format is the same.
+All the game's text, names and pictures come from your ROM. Other LeafGreen
+languages are not wired up yet: the per-language build route of the original
+project aligns another language's FireRed ROM against the English FireRed
+ROM, so it does not carry over to LeafGreen as it stands.
 
 ## Build (developers)
 
@@ -175,7 +152,8 @@ The source tree is the pinned decomp plus this project's patches and port:
 
 ```sh
 python tools/bootstrap.py --dir C:/fr3ds/upstream     # pret/pokefirered + patches/ + 3ds_port/
-make -C C:/fr3ds/upstream/3ds_port all                 # devkitARM, libctru, citro2d/3d
+make -C C:/fr3ds/upstream generated GAME_VERSION=LEAFGREEN
+make -C C:/fr3ds/upstream/3ds_port all GAME_VERSION=LEAFGREEN   # devkitARM, libctru, citro2d/3d
 ```
 
 `make all` embeds the game data built from the decomp (a development build);
@@ -183,6 +161,12 @@ make -C C:/fr3ds/upstream/3ds_port all                 # devkitARM, libctru, cit
 release: the recipe the builder rebuilds the data from (`tools/gen_recipe.py`),
 the payload, the standalone builder and an audit that nothing from the game
 is inside (`tools/release_audit.py`).
+
+`GAME_VERSION` selects the game throughout the build: the executable's name
+and SMDH title, the ROM the data pack must come from, and the SD-card data
+folder. Leaving it out (`GAME_VERSION=FIRERED`, the default) builds the
+original FireRed from the same tree; the release tooling is still the
+original project's and assembles FireRed releases.
 
 Another language is built from the English tree and that language's ROM, on
 your machine: `tools/lang/lang_overlay.py` finds in the ROM the counterpart of
@@ -198,19 +182,23 @@ overlay holds the ROM's bytes, so it stays on your machine.
 | `3ds_port/` | the 3DS platform layer, renderer, voxel world and bottom screen |
 | `3ds_port/scripts/` | generators of the 3D world from the game's art |
 | `3ds_port/lang/` | the port's own text in each language |
+| `3ds_port/forwarder/` | the HOME Menu forwarder CIA (LeafGreen title ID) |
 | `builder/` | the player's builder: ROM to data pack |
 | `tools/` | bootstrap, patch export, release tools |
 
 ## Support the project
 
-Pokémon FireRed 3DS is free and always will be. If you enjoy it and want to
-support the time that goes into it, you can make a voluntary donation through
-PayPal. Donations support development only: they do not buy the game, early
-access or anything else, and the releases never include the game.
-
-[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=YRCM45GNZ59XW)
+This fork is a free fan project, and so is the engine it stands on. If you
+enjoy it and want to support the time that goes into it, the original
+project's README has a donation link for its author:
+[NachoGonzalez2001/Pokemon-FireRed-3DS](https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS).
 
 ## Acknowledgements
+
+**[NachoGonzalez2001](https://github.com/NachoGonzalez2001)**, creator of
+[Pokémon FireRed 3DS](https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS),
+the project this fork is a variant of: everything here that is not LeafGreen
+is his work.
 
 Special thanks to **[ZallaxDev](https://github.com/ZallaxDev)**, creator of
 [Pokémon Emerald 3Ds Dual Screen](https://github.com/ZallaxDev/pokeemerald-3Ds-dualscreen).
@@ -222,6 +210,6 @@ port possible.
 Thanks as well to the [pret](https://github.com/pret) team for the
 pokefirered decompilation.
 
-See [NOTICE.md](NOTICE.md) for credits and licences. Pokémon FireRed 3DS is an
-unofficial fan project, not affiliated with or endorsed by Nintendo, Game
+See [NOTICE.md](NOTICE.md) for credits and licences. Pokémon LeafGreen 3DS is
+an unofficial fan project, not affiliated with or endorsed by Nintendo, Game
 Freak, Creatures or The Pokémon Company.

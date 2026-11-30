@@ -5,6 +5,7 @@
 #include <sys/iosupport.h>
 #include <sys/stat.h>
 #include "3ds_log.h"
+#include "3ds_data.h"
 
 static PrintConsole sConsole;
 static PrintConsole sOverlay;
@@ -192,7 +193,7 @@ void CtrLog_Init(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
     mkdir("sdmc:/3ds", 0777);
-    mkdir("sdmc:/3ds/firered3ds", 0777);
+    mkdir(CTR_DATA_DIR_PATH, 0777);
     LightLock_Init(&sLock);
     LightLock_Init(&sDrainLock);
     LightLock_Init(&sConsoleLock);
@@ -201,18 +202,18 @@ void CtrLog_Init(void)
     sQuit = false;
     /* One session per file: the last one is kept as port-prev.log, so the log
      * never grows without bound and a crash is still readable after relaunch. */
-    /* No log file unless sdmc:/3ds/firered3ds/debug.txt exists: players never
+    /* No log file unless the data dir's debug.txt exists: players never
      * pay for SD writes; to diagnose, create that file (any content). */
     sFile = NULL;
     {
-        FILE *marker = fopen("sdmc:/3ds/firered3ds/debug.txt", "r");
+        FILE *marker = fopen(CTR_DATA_DIR "debug.txt", "r");
 
         if (marker != NULL)
         {
             fclose(marker);
-            remove("sdmc:/3ds/firered3ds/port-prev.log");
-            rename("sdmc:/3ds/firered3ds/port.log", "sdmc:/3ds/firered3ds/port-prev.log");
-            sFile = fopen("sdmc:/3ds/firered3ds/port.log", "w");
+            remove(CTR_DATA_DIR "port-prev.log");
+            rename(CTR_DATA_DIR "port.log", CTR_DATA_DIR "port-prev.log");
+            sFile = fopen(CTR_DATA_DIR "port.log", "w");
         }
     }
     if (sFile)

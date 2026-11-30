@@ -21,6 +21,7 @@
 
 #include "3ds_audio.h"
 #include "3ds_platform.h"
+#include "3ds_data.h"
 
 /* Eight frames is 133 ms of headroom; CTR_AUDIO_TARGET_DEPTH is where we sit. */
 #define CTR_AUDIO_BUFFERS 8
@@ -251,7 +252,7 @@ void CtrAudio_Queue(const int32_t *interleaved, int frames)
         static unsigned dumped;
 
         if (dumped == 0)
-            dump = fopen("sdmc:/3ds/firered3ds/audio.raw", "wb");
+            dump = fopen(CTR_DATA_DIR "audio.raw", "wb");
         if (dump && dumped >= 600 && dumped < 2400)
             fwrite(out, sizeof(int16_t), (size_t)frames * 2, dump);
         if (dump && ++dumped == 2400)

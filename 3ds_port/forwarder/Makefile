@@ -1,13 +1,14 @@
-# HOME Menu forwarder: a small CIA that starts sdmc:/3ds/firered3ds/FireRed3DS.3dsx
+# HOME Menu forwarder: a small CIA that starts sdmc:/3ds/leafgreen3ds/LeafGreen3DS.3dsx
 # through Luma3DS's hb:ldr, so updates only replace the 3DSX.
 #
-#   make -C 3ds_port/forwarder            -> dist/FireRed3DS-Forwarder.cia
+#   make -C 3ds_port/forwarder            -> dist/LeafGreen3DS-Forwarder.cia
 #
 # Needs devkitARM + libctru, makerom and bannertool (on PATH, in ../tools-bin,
 # or given as MAKEROM= / BANNERTOOL=).
 #
-# The banner (../assets/artwork/banner.png, 256x128) is the project's logo,
-# "FireRed 3DS.png", scaled down.
+# The banner (../assets/artwork/banner.png, 256x128) is still the upstream
+# project's logo, "FireRed 3DS.png", scaled down: LeafGreen banner art is
+# still to be made (the icon is a plain Poké Ball and is shared).
 .SUFFIXES:
 DEVKITPRO ?= /opt/devkitpro
 DEVKITARM ?= $(DEVKITPRO)/devkitARM
@@ -24,12 +25,12 @@ MAKEROM ?= $(firstword $(wildcard $(TOOLS_BIN)/makerom$(EXE)) makerom)
 BANNERTOOL ?= $(firstword $(wildcard $(TOOLS_BIN)/bannertool$(EXE)) bannertool)
 
 ART := ../assets/artwork
-APP_TITLE := Pokemon FireRed 3DS
-APP_SHORT := FireRed 3DS
-APP_AUTHOR := pokefirered-3ds
+APP_TITLE := Pokémon LeafGreen 3DS
+APP_SHORT := LeafGreen 3DS
+APP_AUTHOR := RetroVentures-Hayden
 # Shown by FBI and the HOME Menu; bump with the forwarder, not with the game.
 APP_VERSION ?= 1.0.1
-CIA := dist/FireRed3DS-Forwarder.cia
+CIA := dist/LeafGreen3DS-Forwarder.cia
 
 all: $(CIA)
 

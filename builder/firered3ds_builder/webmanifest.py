@@ -5,7 +5,7 @@ Every release carries `FireRed3DS-WebPayload.zip`, and next to it the same
 release's capabilities without downloading the payload. Layout of the ZIP:
 
     web-manifest.json
-    payload/FireRed3DS.3dsx, payload/FireRed3DS.smdh, payload/firered3ds.recipe
+    payload/LeafGreen3DS.3dsx, payload/LeafGreen3DS.smdh, payload/leafgreen3ds.recipe
     payload/<lang>/...            other languages: their own executable and recipe
     payload/voxelgen/...          the generator scripts (as in the Windows ZIP)
     python/firered3ds_builder/... this package, without the desktop window
@@ -36,8 +36,8 @@ MANIFEST_NAME = "web-manifest.json"
 PAYLOAD_NAME = "FireRed3DS-WebPayload.zip"
 ENTRYPOINT = {"pythonPath": "python", "module": "firered3ds_builder.web",
               "function": "run_web_build", "apiVersion": 1}
-INSTALL_DIR = "3ds/firered3ds"
-INSTALL_FILES = ["FireRed3DS.3dsx", "FireRed3DS.smdh", "firered3ds.pak"]
+INSTALL_DIR = "3ds/leafgreen3ds"
+INSTALL_FILES = ["LeafGreen3DS.3dsx", "LeafGreen3DS.smdh", "leafgreen3ds.pak"]
 # Files that may never be inside a web payload, whatever their name says.
 FORBIDDEN_SUFFIXES = (".gba", ".agb", ".pak", ".sav", ".pyc", ".pyo")
 

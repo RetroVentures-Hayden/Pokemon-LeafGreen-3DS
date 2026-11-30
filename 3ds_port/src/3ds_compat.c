@@ -225,7 +225,7 @@ u16 Port_FontProbe_CompareNormalLatinGlyph(u16 glyphId)
 
 /* Builds before the FireRed name kept it in sdmc:/3ds/emerald3ds/: see
  * CtrFs_MigrateLegacy (3ds_fs.c). */
-#define CTR_SAVE_PATH CTR_DATA_DIR "firered3ds.sav"
+#define CTR_SAVE_PATH CTR_DATA_DIR CTR_DATA_SAVE_NAME
 
 #define CTR_SAVE_BACKUP_PATH CTR_SAVE_PATH ".bak"
 

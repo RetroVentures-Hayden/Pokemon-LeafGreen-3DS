@@ -570,6 +570,7 @@ static void Snapshot(ViewState *s)
 #define C_RED_HI    C8(236, 82, 82)
 #define C_RED_LO    C8(150, 24, 32)
 #define C_RED_DK    C8(92, 14, 20)
+#define C_GREEN_DK  C8(20, 92, 40)
 #define C_INK       C8(24, 22, 28)
 #define C_WHITE     C8(248, 248, 248)
 #define C_SHADOW    C8(70, 74, 84)
@@ -1800,7 +1801,11 @@ static void RenderTitle(void)
     Disc(cx, cy, 17, C_INK);
     Disc(cx, cy, 13, C_WHITE);
     Ring(cx, cy, 9, 1, C8(190, 194, 202));
+#if defined(LEAFGREEN)
+    TextCentered(FONT_NORMAL, Ascii("POKEMON LEAFGREEN"), cx, cy + r + 14, C_WHITE, C_GREEN_DK);
+#else
     TextCentered(FONT_NORMAL, Ascii("POKEMON FIRERED"), cx, cy + r + 14, C_WHITE, C_RED_DK);
+#endif
     CtrBottom_Blit(sCanvas, 0, W);
 }
 

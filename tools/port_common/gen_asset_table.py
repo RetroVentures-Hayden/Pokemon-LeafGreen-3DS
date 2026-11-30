@@ -292,7 +292,24 @@ def configure(argv: list[str] | None = None) -> None:
     parser.add_argument("--map", default=None, help="linker map of the port executable")
     parser.add_argument("--fs-dir", default=None, help="root of the packaged filesystem")
     parser.add_argument("--uri-prefix", default=URI_PREFIX, help="prefix written before every path")
+    parser.add_argument("--game-version", default=os.environ.get("GAME_VERSION", "FIRERED"),
+                        help="the game the port is built as (FIRERED or LEAFGREEN); "
+                             "per-version #if branches are resolved for this game")
     args = parser.parse_args(argv)
+
+    # The versioned graphics (title screen, slot machine, Deoxys's forms) are
+    # compiled under the build's own -D$(GAME_VERSION): resolve their #if
+    # branches for the same game, or a LeafGreen executable silently indexes
+    # the FireRed art (and the FireRed-only rows its code never references
+    # go missing the other way).
+    version = args.game_version.upper()
+    if version == "LEAFGREEN":
+        KNOWN_DEFINES["LEAFGREEN"] = 1
+        KNOWN_DEFINES.pop("FIRERED", None)
+        KNOWN_UNDEFINED.discard("LEAFGREEN")
+        KNOWN_UNDEFINED.add("FIRERED")
+    elif version != "FIRERED":
+        raise SystemExit(f"unknown --game-version {args.game_version!r}")
 
     PORT_DIR = Path(args.port_dir).resolve()
     MAP_FILE = Path(args.map).resolve() if args.map else PORT_DIR / "build" / "firered3ds.map"

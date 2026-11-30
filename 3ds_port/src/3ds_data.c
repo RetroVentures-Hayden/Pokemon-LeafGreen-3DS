@@ -93,9 +93,10 @@ static bool OpenPak(void)
     {
         SetError("The game data pack was not found.",
                  "Run the builder that came with this\n"
-                 "release with your own Pokemon FireRed\n"
-                 "ROM and install the data pack to:\n\n"
-                 "  /3ds/firered3ds/firered3ds.pak");
+                 "release with your own\n"
+                 PORT_ROM_NAME " ROM\n"
+                 "and install the data pack to:\n\n"
+                 "  " CTR_DATA_PAK_PATH);
         return false;
     }
     setvbuf(sPak, NULL, _IOFBF, 64 * 1024);
@@ -107,8 +108,9 @@ static bool OpenPak(void)
         break;
     case CTR_PAK_BAD_MAGIC:
         SetError("This is not a game data pack.",
-                 "/3ds/firered3ds/firered3ds.pak is not a\n"
-                 "data pack. Run the builder again.");
+                 CTR_DATA_PAK_PATH "\n"
+                 "is not a data pack.\n"
+                 "Run the builder again.");
         goto fail;
     case CTR_PAK_BAD_SCHEMA:
     case CTR_PAK_BAD_ABI:
@@ -169,7 +171,7 @@ bool CtrData_Init(void)
 
     ReadEngineAbi();
     mkdir("sdmc:/3ds", 0777);
-    mkdir("sdmc:/3ds/firered3ds", 0777);
+    mkdir(CTR_DATA_DIR_PATH, 0777);
     if (choice == 0)
     {
         if (FileExists(CTR_DATA_LOOSE_MARKER))
