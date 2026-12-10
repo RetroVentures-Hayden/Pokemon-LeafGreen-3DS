@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon LeafGreen 3DS — ROM checker &amp; project page</title>
+<meta name="description" content="LeafGreen variant of Pokémon FireRed 3DS: check your own LeafGreen Rev 1 dump in your browser, and follow the build status.">
+<style>
+  :root{--bg:#0d1f14;--panel:#14291b;--panel2:#1a3523;--ink:#eaf5ec;--muted:#a9c8b0;--accent:#57c96b;--accent2:#2e7d46;--warn:#f2c14e;--bad:#ff7a6b;--line:#2a4a33}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#0a1a10,var(--bg) 320px);color:var(--ink);line-height:1.55}
+  main{max-width:880px;margin:0 auto;padding:24px 18px 64px}
+  header{text-align:center;padding:36px 0 8px}
+  .leaf{width:64px;height:64px}
+  h1{font-size:2.2rem;margin:.2em 0 .1em}
+  .tag{color:var(--muted);font-size:1.05rem;margin:0}
+  .badge{display:inline-block;margin-top:14px;padding:4px 12px;border:1px solid var(--warn);color:var(--warn);border-radius:999px;font-size:.85rem}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:20px 0}
+  h2{margin-top:0;font-size:1.3rem}
+  code{background:#0a1a10;padding:1px 6px;border-radius:6px;word-break:break-all}
+  pre{background:#0a1a10;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+  a{color:var(--accent)}
+  .drop{border:2px dashed var(--accent2);border-radius:14px;padding:34px 18px;text-align:center;background:var(--panel2);cursor:pointer}
+  .drop.over{border-color:var(--accent);background:#21452c}
+  .drop:focus-visible,a:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+  @media (max-width:560px){h1{font-size:1.8rem}section{padding:16px}td,th{display:block;border-bottom:none;padding:4px 8px}tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}}
+  .drop strong{display:block;font-size:1.1rem;margin-bottom:6px}
+  .privacy{color:var(--muted);font-size:.92rem}
+  #result{display:none;margin-top:16px;border-radius:10px;padding:14px 16px;border:1px solid var(--line)}
+  #result.ok{display:block;border-color:var(--accent);background:#17351f}
+  #result.no{display:block;border-color:var(--bad);background:#351a17}
+  #result.info{display:block;border-color:var(--warn);background:#352d17}
+  table{width:100%;border-collapse:collapse}
+  td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:32px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><path d="M82 14C46 16 20 38 16 78c40-4 62-30 66-64z" fill="#57c96b"/><path d="M20 80C34 56 54 36 78 20" stroke="#0d1f14" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+  <h1>Pokémon LeafGreen 3DS</h1>
+  <p class="tag">The LeafGreen variant of Pokémon FireRed 3DS — Kanto on both 3DS screens, in a voxel world.</p>
+  <span class="badge">Work in progress — no player install yet</span>
+</header>
+
+<section>
+  <h2>What this is</h2>
+  <p>A native Nintendo 3DS homebrew port of Pokémon LeafGreen, forked from
+  <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS">Pokémon FireRed 3DS</a>
+  by NachoGonzalez2001 and maintained by
+  <a href="https://github.com/RetroVentures-Hayden">RetroVentures-Hayden</a>.
+  The engine builds from the fork with <code>GAME_VERSION=LEAFGREEN</code>, with its own
+  title (“Pokémon LeafGreen 3DS”), install folder and forwarder.</p>
+  <p><strong>This project does not contain the game.</strong> Like the original, it is built
+  from your own dump of your own cartridge. Nothing here distributes game content.</p>
+</section>
+
+<section>
+  <h2>Check your ROM</h2>
+  <p>The LeafGreen build targets exactly one cartridge:</p>
+  <table>
+    <tr><th scope="row">Cartridge</th><td>Pokémon LeafGreen (USA, Rev 1), English</td></tr>
+    <tr><th scope="row">SHA-1</th><td><code>7862c67bdecbe21d1d69ce082ce34327e1c6ed5e</code></td></tr>
+    <tr><th scope="row">Label stamp</th><td>A stamp on the cartridge label ending in <strong>B</strong> means Rev 1 (ending in A means Rev 0). The hash check below is the final proof.</td></tr>
+  </table>
+  <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose your ROM file">
+    <strong>Choose your ROM file, or drop it here</strong>
+    A clean <code>.gba</code> dump of your own LeafGreen cartridge.
+  </div>
+  <input type="file" id="file" accept=".gba" hidden>
+  <div id="result" role="status" aria-live="polite"></div>
+  <p class="privacy">🔒 Your ROM is read and hashed entirely in your browser, on your device.
+  It is <strong>never uploaded</strong> — this page makes no network requests with your file,
+  and the file is discarded when you close the tab.</p>
+</section>
+
+<section>
+  <h2>Status — read this before expecting a download</h2>
+  <ul>
+    <li><strong>No player install exists yet.</strong> The engine builds and packages from the
+    fork, but the data-pack recipe and builder support that turn a player's LeafGreen ROM
+    into an install are still in progress. There are no LeafGreen releases to download yet,
+    and the upstream web builder still only accepts FireRed ROMs.</li>
+    <li><strong>HOME Menu banner</strong> still shows the FireRed logo.</li>
+    <li><strong>Runtime is untested on real hardware</strong> so far.</li>
+    <li>Renewed wild-Pokémon tables still use the FireRed encounters; LeafGreen's own are planned.</li>
+    <li>LeafGreen support was requested upstream in
+    <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS/issues/15">issue #15</a>
+    and is awaiting a reply.</li>
+  </ul>
+  <p>For the finished, installable FireRed version today, use the original project's
+  <a href="https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/build.html">web builder</a>.</p>
+</section>
+
+<section>
+  <h2>How installation will work</h2>
+  <p>When the LeafGreen builder lands, it will mirror the original: pick your ROM in the
+  browser, the game data is built on your device, and you copy one folder to your SD card.
+  It will need a 3DS / 2DS family console with custom firmware (Luma3DS) and the
+  Homebrew Launcher. The planned layout, separate from any FireRed install on the same card:</p>
+  <pre>SD:/
+└── 3ds/
+    ├── dspfirm.cdc            (for sound on a 3DS, dumped from your own console)
+    └── leafgreen3ds/
+        ├── LeafGreen3DS.3dsx
+        ├── LeafGreen3DS.smdh
+        ├── leafgreen3ds.pak
+        └── leafgreen3ds.sav   (your save, GBA format)</pre>
+  <p>An optional forwarder CIA (UniqueId <code>0x1EAF3</code>) will add a HOME Menu icon.</p>
+  <p>Developers can build the engine from source today — see
+  <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#build-developers">Build (developers)</a>
+  in the fork's README.</p>
+</section>
+
+<section>
+  <h2>Links</h2>
+  <ul>
+    <li>LeafGreen fork: <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS">github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS</a></li>
+    <li>Original project: <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS">github.com/NachoGonzalez2001/Pokemon-FireRed-3DS</a></li>
+    <li>Upstream LeafGreen request: <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS/issues/15">issue #15</a></li>
+  </ul>
+</section>
+
+<footer>
+  Pokémon LeafGreen 3DS is an unofficial fan project, not affiliated with or endorsed by
+  Nintendo, Game Freak, Creatures or The Pokémon Company. This page is original to the fork;
+  no game art or upstream site code is used.
+</footer>
+</main>
+<script>
+"use strict";
+const LEAFGREEN_REV1 = "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e";
+const FIRERED_REV1   = "dd5945db9b930750cb39d00c84da8571feebf417";
+const MAX_BYTES = 64 * 1048576; // a GBA dump is at most 32 MiB; refuse huge files before reading them into memory
+const drop = document.getElementById("drop");
+const input = document.getElementById("file");
+const result = document.getElementById("result");
+let checkSeq = 0;
+
+function esc(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function fmtSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1048576).toFixed(1) + " MB";
+}
+
+async function sha1Hex(buffer) {
+  const digest = await crypto.subtle.digest("SHA-1", buffer);
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function show(cls, html) {
+  result.className = cls;
+  result.innerHTML = html;
+}
+
+async function check(file, extraCount) {
+  if (!file) return;
+  const seq = ++checkSeq;
+  if (!window.isSecureContext || !crypto.subtle) {
+    show("info", "ℹ️ This checker needs a secure context (HTTPS, or a local file in a browser that allows it) " +
+      "because it uses the browser's built-in hashing. Open this page over HTTPS and try again — " +
+      "your ROM is still never uploaded.");
+    return;
+  }
+  if (file.size > MAX_BYTES) {
+    show("no", "❌ <strong>No match.</strong> <code>" + esc(file.name) + "</code> is " + fmtSize(file.size) +
+      " — far larger than a GBA cartridge dump (LeafGreen is 16 MB), so it can't be the right file. " +
+      "It was not read.");
+    return;
+  }
+  show("info", "Hashing <code>" + esc(file.name) + "</code> on your device…");
+  try {
+    const hash = await sha1Hex(await file.arrayBuffer());
+    if (seq !== checkSeq) return; // a newer file was chosen while hashing
+    const note = extraCount > 0
+      ? "<br>Note: you gave " + (extraCount + 1) + " files; only the first was checked."
+      : "";
+    if (hash === LEAFGREEN_REV1) {
+      show("ok", "✅ <strong>That's the one.</strong> Pokémon LeafGreen (USA, Rev 1) — SHA-1 matches.<br>" +
+        "Keep this dump safe: it's exactly what the LeafGreen builder will need when it lands." + note);
+    } else if (hash === FIRERED_REV1) {
+      show("info", "ℹ️ That's Pokémon <strong>FireRed</strong> (USA, Rev 1), not LeafGreen.<br>" +
+        "It works with the original project's web builder today — see the link above." + note);
+    } else {
+      show("no", "❌ <strong>No match.</strong> SHA-1 <code>" + hash + "</code> (" + fmtSize(file.size) + ").<br>" +
+        "The build needs a clean dump of LeafGreen (USA, Rev 1): <code>" + LEAFGREEN_REV1 + "</code>.<br>" +
+        "A Rev 0 cartridge (label stamp ending in A), another region/language, a patched ROM, " +
+        "or a headered/trimmed dump will all hash differently. The file extension doesn't matter — only the contents do." + note);
+    }
+  } catch (e) {
+    if (seq !== checkSeq) return;
+    show("no", "❌ Couldn't read that file: " + esc(e && e.message ? e.message : e));
+  }
+}
+
+drop.addEventListener("click", () => input.click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+input.addEventListener("change", () => {
+  const files = [...input.files];
+  input.value = ""; // allow re-choosing the same file
+  check(files[0], files.length - 1);
+});
+let dragDepth = 0;
+drop.addEventListener("dragenter", e => { e.preventDefault(); dragDepth++; drop.classList.add("over"); });
+drop.addEventListener("dragover", e => e.preventDefault());
+drop.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; drop.classList.remove("over"); } });
+drop.addEventListener("drop", e => {
+  e.preventDefault();
+  dragDepth = 0;
+  drop.classList.remove("over");
+  const files = [...e.dataTransfer.files];
+  check(files[0], files.length - 1);
+});
+// Dropping a file anywhere else on the page must not navigate away from the checker.
+window.addEventListener("dragover", e => e.preventDefault());
+window.addEventListener("drop", e => e.preventDefault());
+</script>
+</body>
+</html>
