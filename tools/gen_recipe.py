@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Write the recipe that lets the Pokémon FireRed 3DS Builder rebuild the game data.
+"""Write the recipe that lets the Pokémon FireRed / LeafGreen 3DS Builder rebuild the game data.
 
-Run on the maintainer's machine after a build, with the supported ROM:
+Run on the maintainer's machine after a build, with the supported ROM
+(FireRed USA rev 1 or LeafGreen USA rev 1; the recipe binds to that ROM's
+SHA-1, and the builder picks the payload variant by it). For LeafGreen,
+build the engine with GAME_VERSION=LEAFGREEN first so the staging/romfs,
+executable pointers and ABI are LeafGreen's, then e.g.:
 
-    python tools/gen_recipe.py --romfs C:/fr3ds/upstream/3ds_port/romfs --rom baserom.gba --decomp C:/fr3ds/upstream \\
-        --out dist/firered3ds.recipe --release v0.1.0
+    python tools/gen_recipe.py --romfs C:/fr3ds/upstream/3ds_port/romfs --rom leafgreen.gba --decomp C:/fr3ds/upstream \\
+        --out dist/leafgreen3ds.recipe --release v0.1.0
 
 Every game-data file in the staging is described as ROM copies, byte fills and
 literals (see builder/firered3ds_builder/recipe.py). Pointer sites of the

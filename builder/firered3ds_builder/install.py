@@ -13,6 +13,11 @@ from .errors import BuilderError
 APP_DIR = Path("3ds") / "firered3ds"
 
 
+def app_dir(app_name: str = "firered3ds") -> Path:
+    """SD-card folder for a game (rom.GAMES[...]["app_dir"])."""
+    return Path("3ds") / app_name
+
+
 def find_sd_cards() -> list[Path]:
     """Mounted volumes that look like a 3DS SD card (they hold 'Nintendo 3DS').
 
@@ -34,15 +39,15 @@ def find_sd_cards() -> list[Path]:
     return candidates
 
 
-def install(sd_root: Path, files: dict[str, Path], progress=None) -> Path:
-    """Copy `files` ({name: source}) into <sd_root>/3ds/firered3ds/.
+def install(sd_root: Path, files: dict[str, Path], progress=None, dest_dir: Path = APP_DIR) -> Path:
+    """Copy `files` ({name: source}) into <sd_root>/<dest_dir>/ (3ds/<game>3ds/).
 
     Each file is written under a temporary name first and renamed into place,
     so a card pulled out mid-copy never holds a half-written pack."""
     sd_root = Path(sd_root)
     if not sd_root.is_dir():
         raise BuilderError("The destination folder does not exist:\n%s" % sd_root)
-    dest = sd_root / APP_DIR
+    dest = sd_root / dest_dir
     need = sum(src.stat().st_size for src in files.values())
     try:
         free = shutil.disk_usage(sd_root).free

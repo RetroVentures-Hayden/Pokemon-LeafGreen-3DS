@@ -13,12 +13,16 @@ from pathlib import Path
 from . import pak
 from .errors import BuilderError
 from .recipe import Recipe, RecipeError, build_entry, recipe_rom_sha1
-from .rom import Rom, load_rom
+from .rom import Rom, game_for_code, load_rom
 from .voxel import run_generators
 from .vtree import build_tree
 
 RECIPE_NAME = "firered3ds.recipe"
-EXECUTABLE_NAMES = ("FireRed3DS.3dsx", "FireRed3DS.smdh")
+# A LeafGreen payload may name its recipe/executable for its own game; both
+# namings are recognised wherever a variant folder is inspected.
+RECIPE_NAMES = (RECIPE_NAME, "leafgreen3ds.recipe")
+EXE_STEMS = ("FireRed3DS", "LeafGreen3DS")
+EXECUTABLE_NAMES = tuple("%s.%s" % (stem, ext) for stem in EXE_STEMS for ext in ("3dsx", "smdh"))
 
 
 def default_payload() -> Path:
@@ -42,6 +46,9 @@ class Payload:
 
     @property
     def recipe(self) -> Path:
+        for name in RECIPE_NAMES:
+            if (self.root / name).is_file():
+                return self.root / name
         return self.root / RECIPE_NAME
 
     @property
@@ -53,7 +60,8 @@ class Payload:
         base = self.shared or self.root
         if not base.is_dir():
             return [Payload(base)]
-        subs = sorted(p for p in base.iterdir() if p.is_dir() and (p / RECIPE_NAME).is_file())
+        subs = sorted(p for p in base.iterdir() if p.is_dir()
+                      and any((p / name).is_file() for name in RECIPE_NAMES))
         return [Payload(base)] + [Payload(p, base) for p in subs]
 
     def for_rom(self, sha1: str) -> "Payload":
@@ -67,7 +75,13 @@ class Payload:
         return self
 
     def executables(self) -> list[Path]:
-        return [self.root / name for name in EXECUTABLE_NAMES]
+        """The variant's executable + SMDH, under whichever game's stem the
+        payload uses (FireRed3DS.* or LeafGreen3DS.*)."""
+        for stem in EXE_STEMS:
+            pair = [self.root / ("%s.%s" % (stem, ext)) for ext in ("3dsx", "smdh")]
+            if any(p.exists() for p in pair):
+                return pair
+        return [self.root / ("%s.%s" % (EXE_STEMS[0], ext)) for ext in ("3dsx", "smdh")]
 
     def check(self, need_executables: bool = True) -> None:
         missing = [p.name for p in ([self.recipe] + (self.executables() if need_executables else []))
@@ -116,8 +130,8 @@ def build_pack(rom_path: Path, payload: Payload, out_pak: Path, progress=None,
                            code="recipe_unreadable") from exc
     if recipe.rom_sha1 != rom.sha1:
         raise BuilderError("This release has no game data for %s (%s)." % (rom.title, rom.code),
-                           "Each language needs its own executable and recipe in the release; "
-                           "this one does not include them for that ROM.",
+                           "Each game and language needs its own executable and recipe in the "
+                           "release; this one does not include them for that ROM.",
                            code="rom_mismatch")
 
     files: dict[str, bytes] = {}
@@ -160,5 +174,6 @@ def build_pack(rom_path: Path, payload: Payload, out_pak: Path, progress=None,
         reader.verify()
     report(1.0, "Done")
     return {"entries": info["entries"], "bytes": info["bytes"], "abi": abi, "release": recipe.release,
-            "rom": rom.code, "timings": [(name, round(sec, 2)) for name, sec in timings],
+            "rom": rom.code, "game": game_for_code(rom.code),
+            "timings": [(name, round(sec, 2)) for name, sec in timings],
             "payload": payload}

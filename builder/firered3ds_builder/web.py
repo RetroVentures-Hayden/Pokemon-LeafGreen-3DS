@@ -23,7 +23,7 @@ from . import __version__, pak
 from .build import Payload, build_pack
 from .errors import BuilderError
 from .recipe import RecipeError
-from .rom import SUPPORTED_SHA1, load_rom
+from .rom import ROM_PROFILES, load_rom
 from .webmanifest import ManifestError, rom_variants, validate
 
 API_VERSION = 1
@@ -42,7 +42,7 @@ STAGES = {
 def supported_sha1s(manifest: dict | None) -> tuple[str, ...]:
     if manifest:
         return tuple(v["rom"]["sha1"] for v in rom_variants(manifest))
-    return (SUPPORTED_SHA1,)
+    return tuple(ROM_PROFILES.values())
 
 
 def build_pack_for_web(rom_path, payload_path, output_path, progress_callback=None,

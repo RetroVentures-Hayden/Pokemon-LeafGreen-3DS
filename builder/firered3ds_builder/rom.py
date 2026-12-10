@@ -1,11 +1,12 @@
 """Recognise the player's ROM.
 
-A clean Pokémon FireRed (USA) rev 1 dump (BPRE, 16 MiB, by SHA-1) is
-recognised: the revision the port is built from. Building still requires a
-recipe and executable made for the same ROM. A trimmed dump (trailing 0xFF
-removed) is padded back before it is checked; a .zip holding a single .gba is
-opened directly. The ROM is only ever read into memory: it is never copied,
-written or sent anywhere.
+Clean Pokémon FireRed (USA) rev 1 (BPRE) and LeafGreen (USA) rev 1 (BPGE)
+dumps (16 MiB, by SHA-1) are recognised: the revisions the ports are built
+from. Building still requires a recipe and executable made for the same ROM
+(a payload variant whose recipe carries that ROM's SHA-1). A trimmed dump
+(trailing 0xFF removed) is padded back before it is checked; a .zip holding
+a single .gba is opened directly. The ROM is only ever read into memory: it
+is never copied, written or sent anywhere.
 """
 
 from __future__ import annotations
@@ -22,8 +23,10 @@ SUPPORTED_SHA1 = "dd5945db9b930750cb39d00c84da8571feebf417"
 # Fingerprints: libretro-database/metadat/no-intro/Nintendo - Game Boy Advance.dat
 # The English game first; each other language is built when the release has
 # its variant (a payload subfolder with that ROM's recipe and executable).
+LEAFGREEN_SHA1 = "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e"
 ROM_PROFILES = {
     "BPRE": SUPPORTED_SHA1,
+    "BPGE": LEAFGREEN_SHA1,
     "BPRS": "ab8f6bfe0ccdaf41188cd015c8c74c314d02296a",
     "BPRF": "fc663907256f06a3a09e2d6b967bc9af4919f111",
     "BPRD": "18a3758ceeef2c77b315144be2c3910d6f1f69fe",
@@ -31,6 +34,26 @@ ROM_PROFILES = {
     "BPRJ": "7c7107b87c3ccf6e3dbceb9cf80ceeffb25a1857",
 }
 ROM_SIZE = 16 * 1024 * 1024
+
+# Install identity per game, matching the executable's compiled-in paths
+# (3ds_port/include/3ds_data.h and the Makefile's APP_FILE): the SD-card
+# folder under 3ds/, the data pack the executable looks for there, and the
+# release executable's file stem. FireRed language variants share FireRed's.
+GAMES = {
+    "BPRE": {"app_dir": "firered3ds", "pak_name": "firered3ds.pak",
+             "exe_stem": "FireRed3DS", "title": "Pokémon FireRed 3DS"},
+    "BPGE": {"app_dir": "leafgreen3ds", "pak_name": "leafgreen3ds.pak",
+             "exe_stem": "LeafGreen3DS", "title": "Pokémon LeafGreen 3DS"},
+}
+for _lang in ("BPRS", "BPRF", "BPRD", "BPRI", "BPRJ"):
+    GAMES[_lang] = GAMES["BPRE"]
+
+
+def game_for_code(code: str) -> dict:
+    """Install identity for a ROM code; FireRed's for anything unknown."""
+    return GAMES.get(code, GAMES["BPRE"])
+
+
 KNOWN_CODES = {
     "BPRE": "Pokemon FireRed (USA, Rev 1)",
     "BPRJ": "Pokemon FireRed (Japan)",
@@ -38,7 +61,7 @@ KNOWN_CODES = {
     "BPRD": "Pokemon FireRed (Germany)",
     "BPRF": "Pokemon FireRed (France)",
     "BPRI": "Pokemon FireRed (Italy)",
-    "BPGE": "Pokemon LeafGreen",
+    "BPGE": "Pokemon LeafGreen (USA, Rev 1)",
     "BPEE": "Pokemon Emerald",
     "AXVE": "Pokemon Ruby",
     "AXPE": "Pokemon Sapphire",

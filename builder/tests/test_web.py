@@ -199,7 +199,7 @@ class WebBuildTests(SyntheticPayloadMixin, unittest.TestCase):
     def test_wrong_rom_is_reported_with_a_code(self):
         rom = self.tmp / "other.gba"
         data = bytearray(b"\xff" * 1024)
-        data[0xA0:0xB0] = b"POKEMON LEAFBPGE"
+        data[0xA0:0xB0] = b"POKEMON EMERBPEE"
         rom.write_bytes(bytes(data))
         result = self.build(rom)
         self.assertFalse(result["ok"])
@@ -256,7 +256,7 @@ class ManifestTests(SyntheticPayloadMixin, unittest.TestCase):
         self.assertEqual(manifest["schemaVersion"], webmanifest.SCHEMA_VERSION)
         self.assertIsNone(manifest["assets"]["ciaForwarder"])
         self.assertEqual(manifest["assets"]["threeDsx"]["releaseAsset"], "FireRed3DS.3dsx")
-        self.assertEqual(manifest["install"]["files"], ["FireRed3DS.3dsx", "FireRed3DS.smdh", "firered3ds.pak"])
+        self.assertEqual(manifest["install"]["files"], ["LeafGreen3DS.3dsx", "LeafGreen3DS.smdh", "leafgreen3ds.pak"])
         # the manifest attached next to the ZIP is the one inside it
         self.assertEqual(json.loads(self.synthetic["manifest"].read_text()), manifest)
 
@@ -306,7 +306,7 @@ class ManifestTests(SyntheticPayloadMixin, unittest.TestCase):
         files = build_web_payload.collect(self.synthetic["payload"])
         manifest = build_web_payload.make_manifest(files, "1.0.0", "v1.0.0", "FireRed3DS-Forwarder.cia")
         self.assertEqual(manifest["assets"]["ciaForwarder"]["releaseAsset"], "FireRed3DS-Forwarder.cia")
-        self.assertEqual(manifest["assets"]["ciaForwarder"]["target"], "sdmc:/3ds/firered3ds/FireRed3DS.3dsx")
+        self.assertEqual(manifest["assets"]["ciaForwarder"]["target"], "sdmc:/3ds/leafgreen3ds/LeafGreen3DS.3dsx")
 
 
 class WebPayloadContentsTests(SyntheticPayloadMixin, unittest.TestCase):

@@ -13,10 +13,10 @@ from . import __version__
 from . import followers
 from .build import Payload, build_pack, default_payload
 from .errors import BuilderError
-from .install import APP_DIR, find_sd_cards, install
-from .rom import KNOWN_CODES, load_rom
+from .install import app_dir, find_sd_cards, install
+from .rom import KNOWN_CODES, game_for_code, load_rom
 
-TITLE = "Pokémon FireRed 3DS Builder"
+TITLE = "Pokémon FireRed / LeafGreen 3DS Builder"
 
 
 class App:
@@ -30,7 +30,7 @@ class App:
         frame = ttk.Frame(root, padding=16)
         frame.grid(sticky="nsew")
 
-        ttk.Label(frame, text="Pokemon FireRed ROM (your own cartridge dump)").grid(
+        ttk.Label(frame, text="Pokemon FireRed or LeafGreen ROM (your own cartridge dump)").grid(
             row=0, column=0, columnspan=2, sticky="w")
         self.rom = tk.StringVar()
         ttk.Entry(frame, textvariable=self.rom, width=56).grid(row=1, column=0, sticky="we")
@@ -65,7 +65,7 @@ class App:
 
     # -- inputs -------------------------------------------------------------
     def pick_rom(self):
-        path = filedialog.askopenfilename(title="Pokemon FireRed ROM",
+        path = filedialog.askopenfilename(title="Pokemon FireRed or LeafGreen ROM",
                                           filetypes=[("GBA ROM", "*.gba *.zip"), ("All files", "*.*")])
         if path:
             self.rom.set(path)
@@ -114,8 +114,14 @@ class App:
         if not rom or not sd:
             messagebox.showwarning(TITLE, "Choose the ROM and the destination first.")
             return
-        dest = Path(sd) / APP_DIR
-        if not messagebox.askokcancel(TITLE, "Pokémon FireRed 3DS will be installed to:\n\n%s\n\nContinue?" % dest):
+        try:
+            game = game_for_code(load_rom(Path(rom)).code)
+        except BuilderError as exc:
+            messagebox.showwarning(TITLE, str(exc))
+            return
+        dest = Path(sd) / app_dir(game["app_dir"])
+        if not messagebox.askokcancel(TITLE, "%s will be installed to:\n\n%s\n\nContinue?"
+                                     % (game["title"], dest)):
             return
         self.busy = True
         self.button.state(["disabled"])
@@ -126,11 +132,14 @@ class App:
             self.events.put(("progress", fraction, message))
         try:
             self.payload.check()
+            checked = load_rom(rom)
+            game = game_for_code(checked.code)
             with tempfile.TemporaryDirectory(prefix="firered3ds-") as tmp:
-                pak_path = Path(tmp) / "firered3ds.pak"
-                info = build_pack(rom, self.payload, pak_path, lambda f, m: progress(f * 0.8, m))
+                pak_path = Path(tmp) / game["pak_name"]
+                info = build_pack(rom, self.payload, pak_path, lambda f, m: progress(f * 0.8, m),
+                                  rom=checked)
                 files = {exe.name: exe for exe in info["payload"].executables()}
-                files["firered3ds.pak"] = pak_path
+                files[game["pak_name"]] = pak_path
                 warning = ""
                 try:
                     followers.build(Path(tmp), progress=lambda f: progress(
@@ -141,7 +150,8 @@ class App:
                     warning = ("\n\nThe sprites of the Pokemon that follows you could not be downloaded "
                                "(%s). The game works without it; install again with an internet "
                                "connection to add it." % exc)
-                dest = install(sd, files, lambda f: progress(0.9 + 0.1 * f, "Copying to the SD card"))
+                dest = install(sd, files, lambda f: progress(0.9 + 0.1 * f, "Copying to the SD card"),
+                               dest_dir=app_dir(game["app_dir"]))
             self.events.put(("done", str(dest) + warning))
         except BuilderError as exc:
             self.events.put(("error", str(exc)))
@@ -157,7 +167,7 @@ class App:
                     self.step.config(text=event[2])
                 elif event[0] == "done":
                     self.finish()
-                    messagebox.showinfo(TITLE, "Done. Pokémon FireRed 3DS is installed in\n%s\n\n"
+                    messagebox.showinfo(TITLE, "Done. The game is installed in\n%s\n\n"
                                                "Start it from the Homebrew Launcher." % event[1])
                 elif event[0] == "error":
                     self.finish()

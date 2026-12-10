@@ -88,7 +88,8 @@ def make_manifest(files: dict[str, bytes], version: str, tag: str, cia_name: str
         "smdh": _ref(files, "payload/%s.smdh" % APP, "%s.smdh" % APP),
         "recipe": _ref(files, "payload/firered3ds.recipe", None),
         "ciaForwarder": None if not cia_name else {
-            "releaseAsset": cia_name, "target": "sdmc:/%s/%s.3dsx" % (webmanifest.INSTALL_DIR, APP)},
+            "releaseAsset": cia_name,
+            "target": "sdmc:/%s/%s" % (webmanifest.INSTALL_DIR, webmanifest.INSTALL_FILES[0])},
     }
     variants = []
     folders = sorted({p.split("/")[1] for p in files

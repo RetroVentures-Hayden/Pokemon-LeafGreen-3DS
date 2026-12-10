@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from firered3ds_builder import pak, recipe as rcp, rom as romlib, vtree  # noqa: E402
 from firered3ds_builder.build import Payload, build_pack
 from firered3ds_builder.errors import BuilderError  # noqa: E402
-from firered3ds_builder.install import install  # noqa: E402
+from firered3ds_builder.install import app_dir, install  # noqa: E402
 
 
 def lz77_literal(data: bytes) -> bytes:
@@ -142,6 +142,32 @@ class RomTests(unittest.TestCase):
                 loaded = romlib.load_rom(path)
                 self.assertEqual((loaded.code, loaded.sha1, loaded.data), ("BPRE", sha, data))
 
+    def test_leafgreen_profile_and_identity(self):
+        self.assertEqual(romlib.ROM_PROFILES["BPGE"],
+                         "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e")
+        game = romlib.game_for_code("BPGE")
+        self.assertEqual((game["app_dir"], game["pak_name"], game["exe_stem"]),
+                         ("leafgreen3ds", "leafgreen3ds.pak", "LeafGreen3DS"))
+        # A fake LeafGreen-header file is rejected by hash, like FireRed.
+        data = bytearray(b"\xff" * romlib.ROM_SIZE)
+        data[0xA0:0xB0] = b"POKEMON LEAFBPGE"
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(BuilderError) as ctx:
+                romlib.load_rom(self._write(tmp, bytes(data)))
+            self.assertIn("not an unmodified", ctx.exception.message)
+            self.assertIn(romlib.LEAFGREEN_SHA1, str(ctx.exception))
+
+    def test_leafgreen_synthetic_accept(self):
+        # Substitute the known clean hash (synthetic fixture, as above) and
+        # prove the accept path carries the LeafGreen identity through.
+        data = bytearray(b"\xff" * romlib.ROM_SIZE)
+        data[0xA0:0xB0] = b"POKEMON LEAFBPGE"
+        sha = hashlib.sha1(data).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(romlib.ROM_PROFILES, {"BPGE": sha}):
+            loaded = romlib.load_rom(self._write(tmp, bytes(data)))
+            self.assertEqual((loaded.code, loaded.sha1), ("BPGE", sha))
+
     def test_zip_must_hold_one_rom(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "r.zip"
@@ -189,6 +215,25 @@ class InstallTests(unittest.TestCase):
             dest = install(sd, {"FireRed3DS.3dsx": src, "firered3ds.pak": src})
             self.assertEqual(sorted(p.name for p in dest.iterdir()), ["FireRed3DS.3dsx", "firered3ds.pak"])
             self.assertEqual(dest, sd / "3ds" / "firered3ds")
+
+    def test_install_leafgreen_folder_and_payload_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src.bin"
+            src.write_bytes(b"x" * 1000)
+            sd = Path(tmp) / "sd"
+            sd.mkdir()
+            dest = install(sd, {"LeafGreen3DS.3dsx": src, "leafgreen3ds.pak": src},
+                           dest_dir=app_dir("leafgreen3ds"))
+            self.assertEqual(dest, sd / "3ds" / "leafgreen3ds")
+            payload = Path(tmp) / "payload"
+            payload.mkdir()
+            for name in ("LeafGreen3DS.3dsx", "LeafGreen3DS.smdh", "leafgreen3ds.recipe"):
+                (payload / name).write_bytes(b"x")
+            variant = Payload(payload)
+            self.assertEqual([p.name for p in variant.executables()],
+                             ["LeafGreen3DS.3dsx", "LeafGreen3DS.smdh"])
+            self.assertEqual(variant.recipe.name, "leafgreen3ds.recipe")
+            variant.check()
 
 
 class VtreeTests(unittest.TestCase):

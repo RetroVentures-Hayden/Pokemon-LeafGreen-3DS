@@ -17,8 +17,9 @@ from pathlib import Path
 from . import __version__, followers, pak
 from .build import Payload, build_pack, default_payload
 from .errors import BuilderError
-from .install import APP_DIR, find_sd_cards, install
+from .install import app_dir, find_sd_cards, install
 from .recipe import Recipe
+from .rom import game_for_code, load_rom
 
 
 def _progress(fraction: float, message: str) -> None:
@@ -45,9 +46,12 @@ def _followers(out_dir: Path, args) -> bool:
 
 def cmd_build(args) -> int:
     payload = Payload(args.payload)
-    out_dir = Path(args.output) / APP_DIR
+    rom = load_rom(Path(args.rom))
+    game = game_for_code(rom.code)
+    out_dir = Path(args.output) / app_dir(game["app_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
-    info = build_pack(Path(args.rom), payload, out_dir / "firered3ds.pak", _progress, args.keep_workdir)
+    info = build_pack(Path(args.rom), payload, out_dir / game["pak_name"], _progress,
+                      args.keep_workdir, rom=rom)
     _followers(out_dir, args)
     print("Times (%s): %s" % (info["rom"], ", ".join("%s %.1f s" % t for t in info["timings"])))
     for exe in info["payload"].executables():
@@ -63,15 +67,18 @@ def cmd_install(args) -> int:
     payload = Payload(args.payload)
     payload.check()
     sd = Path(args.sd)
+    rom = load_rom(Path(args.rom))
+    game = game_for_code(rom.code)
     with tempfile.TemporaryDirectory(prefix="firered3ds-") as tmp:
-        pak_path = Path(tmp) / "firered3ds.pak"
-        info = build_pack(Path(args.rom), payload, pak_path, _progress)
+        pak_path = Path(tmp) / game["pak_name"]
+        info = build_pack(Path(args.rom), payload, pak_path, _progress, rom=rom)
         files = {exe.name: exe for exe in info["payload"].executables()}
-        files["firered3ds.pak"] = pak_path
+        files[game["pak_name"]] = pak_path
         if _followers(Path(tmp), args):
             for name in followers.OUTPUTS:
                 files[name] = Path(tmp) / name
-        dest = install(sd, files, lambda f: _progress(f, "Copying to the SD card"))
+        dest = install(sd, files, lambda f: _progress(f, "Copying to the SD card"),
+                       dest_dir=app_dir(game["app_dir"]))
     print("Installed to %s" % dest)
     return 0
 

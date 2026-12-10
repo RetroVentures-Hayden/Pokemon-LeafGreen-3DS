@@ -1,7 +1,11 @@
-# Pokémon FireRed 3DS Builder
+# Pokémon FireRed / LeafGreen 3DS Builder
 
 Turns the player's own Pokémon FireRed (USA, Rev 1) ROM into `firered3ds.pak`
-and installs the game on an SD card.
+or LeafGreen (USA, Rev 1) ROM into `leafgreen3ds.pak`, and installs the game
+on an SD card (`3ds/firered3ds/` or `3ds/leafgreen3ds/`). The ROM's SHA-1
+selects the payload variant, so a release must carry a recipe + executable
+made for that game (see `tools/gen_recipe.py`); without one the builder
+refuses politely instead of building the wrong game.
 
 Release users get a standalone Windows executable (no Python needed). From
 source (any OS, Python 3.11+ and Pillow):
