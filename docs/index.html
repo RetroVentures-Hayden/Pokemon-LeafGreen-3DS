@@ -51,37 +51,9 @@
   by NachoGonzalez2001 and maintained by
   <a href="https://github.com/RetroVentures-Hayden">RetroVentures-Hayden</a>.
   The engine builds from the fork with <code>GAME_VERSION=LEAFGREEN</code>, with its own
-  title (“Pokémon LeafGreen 3DS”), install folder and forwarder. It is built from the
-  <a href="https://github.com/pret/pokefirered">pret/pokefirered</a> decompilation on the
-  technical groundwork of
-  <a href="https://github.com/ZallaxDev/pokeemerald-3Ds-dualscreen">Pokémon Emerald 3Ds Dual Screen</a>
-  by ZallaxDev.</p>
-  <p>Full project documentation:
-  <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#readme">read the fork's README on GitHub</a>
-  — its key sections are also summarized on this page below.</p>
+  title (“Pokémon LeafGreen 3DS”), install folder and forwarder.</p>
   <p><strong>This project does not contain the game.</strong> Like the original, it is built
   from your own dump of your own cartridge. Nothing here distributes game content.</p>
-</section>
-
-<section>
-  <h2>Features</h2>
-  <ul>
-    <li><strong>The whole game, native on the 3DS</strong>, at the console's own frame rate.</li>
-    <li><strong>A 3D overworld</strong>: towns, routes, caves and interiors rebuilt in 3D from
-    the game's own drawing, with lighting, shadows, a day/night cycle and an adjustable
-    camera. The classic 2D field is one option away.</li>
-    <li><strong>3D battles</strong> (optional) and a <strong>bottom screen made for touch</strong>:
-    region map, party, quick menu, and touch screens for battle, bag, summary, trainer card,
-    Pokédex, PC boxes and fly map.</li>
-    <li><strong>Free movement</strong> (optional) — walk any way the circle pad points.</li>
-    <li><strong>A Pokémon that follows you</strong> in the 3D world, in eight directions.</li>
-    <li><strong>Renewed wild Pokémon</strong> and <strong>visible wild Pokémon</strong> wandering
-    the grass (optional) — note the renewed tables still use FireRed encounters in the
-    LeafGreen build for now.</li>
-    <li><strong>Mega Evolution</strong>: 48 Mega Evolutions, with renewed Gym Leaders and Elite Four.</li>
-    <li><strong>Physical/special split</strong> (optional) and a full <strong>options</strong>
-    menu: game speed, exp share, reusable TMs, HMs without the move, and cheats.</li>
-  </ul>
 </section>
 
 <section>
@@ -142,45 +114,9 @@
 </section>
 
 <section>
-  <h2>Build (developers)</h2>
-  <p>The source tree is the pinned decomp plus this project's patches and port:</p>
-  <pre>python tools/bootstrap.py --dir C:/fr3ds/upstream     # pret/pokefirered + patches/ + 3ds_port/
-make -C C:/fr3ds/upstream generated GAME_VERSION=LEAFGREEN
-make -C C:/fr3ds/upstream/3ds_port all GAME_VERSION=LEAFGREEN   # devkitARM, libctru, citro2d/3d</pre>
-  <p><code>make all</code> embeds the game data built from the decomp (a development build);
-  <code>make release</code> builds the executable alone. <code>GAME_VERSION</code> selects the
-  game throughout the build — executable name and SMDH title, the ROM the data pack must come
-  from, and the SD-card data folder. Leaving it out builds the original FireRed from the same
-  tree; the release tooling still assembles FireRed releases.</p>
-  <p>Other LeafGreen languages are not wired up yet: the original project's per-language route
-  aligns another language's FireRed ROM against the English FireRed ROM, so it does not carry
-  over to LeafGreen as it stands. All of the game's text, names and pictures come from your ROM.</p>
-  <p>Full details, including the source-tree layout, are in
-  <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#build-developers">Build (developers)</a>
-  in the README.</p>
-</section>
-
-<section>
-  <h2>Support &amp; acknowledgements</h2>
-  <p>This fork is a free fan project, and so is the engine it stands on. If you enjoy it and
-  want to support the time that goes into it, the original project's README has a donation
-  link for its author:
-  <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS">NachoGonzalez2001/Pokemon-FireRed-3DS</a>.</p>
-  <p>Thanks to <a href="https://github.com/NachoGonzalez2001">NachoGonzalez2001</a>, creator of
-  Pokémon FireRed 3DS — everything here that is not LeafGreen is his work; to
-  <a href="https://github.com/ZallaxDev">ZallaxDev</a>, creator of Pokémon Emerald 3Ds Dual
-  Screen, whose 3DS platform layer, audio, bottom-screen design, voxel renderer and tooling
-  this project stands on; and to the <a href="https://github.com/pret">pret</a> team for the
-  pokefirered decompilation. See
-  <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS/blob/main/NOTICE.md">NOTICE.md</a>
-  for credits and licences.</p>
-</section>
-
-<section>
   <h2>Links</h2>
   <ul>
     <li>LeafGreen fork: <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS">github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS</a></li>
-    <li>Full README: <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#readme">github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#readme</a></li>
     <li>Original project: <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS">github.com/NachoGonzalez2001/Pokemon-FireRed-3DS</a></li>
     <li>Upstream LeafGreen request: <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS/issues/15">issue #15</a></li>
   </ul>
