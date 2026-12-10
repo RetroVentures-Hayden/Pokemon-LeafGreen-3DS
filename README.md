@@ -21,12 +21,6 @@ see [Install (players)](#install-players). The original project's website
 and web builder (FireRed only) are at
 [nachogonzalez2001.github.io/Pokemon-FireRed-3DS](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/).
 
-## Web ROM checker
-
-[retroventures-hayden.github.io/Pokemon-LeafGreen-3DS](https://retroventures-hayden.github.io/Pokemon-LeafGreen-3DS/)
-— check in your browser whether your LeafGreen dump is the exact Rev 1 the
-builder needs. Your file is hashed locally in your browser and never uploaded.
-
 ## Screenshots
 
 The screenshots show the engine's Kanto world, taken with the FireRed build;
