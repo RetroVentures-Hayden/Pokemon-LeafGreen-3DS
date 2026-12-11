@@ -32,12 +32,14 @@ APP_TITLE := Pokémon LeafGreen 3DS
 # File names of the release executable (no spaces).
 APP_FILE := LeafGreen3DS
 APP_AUTHOR := RetroVentures-Hayden
+APP_ICON := assets/artwork/leafgreen_icon.png
 else
 TARGET := firered3ds
 APP_TITLE := Pokemon FireRed 3DS
 # File names of the release executable (no spaces).
 APP_FILE := FireRed3DS
 APP_AUTHOR := pokefirered-3ds
+APP_ICON := assets/artwork/icon.png
 endif
 APP_DESCRIPTION := Native port for Nintendo 3DS
 APP_VERSION := 0.6.0
@@ -162,11 +164,14 @@ endif
 build/$(TARGET)_3dsx.elf: $(TARGET).elf
 	$(DEVKITARM)/bin/arm-none-eabi-objcopy --remove-section=.rel.gamedata $< $@
 
-# The HOME Menu's icon: 48x48 (smdhtool takes no other size). It and
-# icon_large.png (256x256) are firered_3ds_icon_option_7.png, cropped past the
-# black corners to (32,27)-(362,357), which would frame the icon on the HOME Menu.
-$(TARGET).smdh: Makefile assets/artwork/icon.png
-	$(DEVKITPRO)/tools/bin/smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" assets/artwork/icon.png $@
+# The HOME Menu's icon: 48x48 (smdhtool takes no other size). FireRed uses
+# icon.png / icon_large.png (256x256), cropped from
+# firered_3ds_icon_option_7.png past the black corners to (32,27)-(362,357),
+# which would frame the icon on the HOME Menu. LeafGreen uses
+# leafgreen_icon.png / leafgreen_icon_large.png: the same Poke Ball, with
+# leaves flowing across it instead of fire.
+$(TARGET).smdh: Makefile $(APP_ICON)
+	$(DEVKITPRO)/tools/bin/smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@
 
 ROMFS_DATA_OUTS := $(ROMFS_ASSET_OUTS) $(ROMFS_MAP_OUT) $(ROMFS_SCRIPT_OUTS) $(ROMFS_SOUND_OUTS) \
 	$(ROMFS_SHADER_OUTS) $(ROMFS_GAMEDATA_OUTS)
