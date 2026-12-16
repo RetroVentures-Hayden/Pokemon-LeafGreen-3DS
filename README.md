@@ -2,6 +2,8 @@
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/retroventures_hayden)
 
+📸 Instagram: [@triple_dino07](https://www.instagram.com/p/DhBUHaUDvMa/)
+
 A native Nintendo 3DS port of Pokémon LeafGreen that uses both screens, with
 an HD-2D style voxel world — the LeafGreen variant of
 [Pokémon FireRed 3DS](https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS)
