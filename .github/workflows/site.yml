@@ -2,7 +2,7 @@
 #
 # On every published release (and by hand), tools/build_site.py assembles
 # site/ with the latest release: its Windows ZIP's payload becomes the web
-# builder's FireRed3DS-WebPayload.zip, and its notes the "latest version" card.
+# builder's LeafGreen3DS-WebPayload.zip, and its notes the "latest version" card.
 # The release audit checks the web payload against the contract before it is
 # published. Nothing here ever sees a ROM.
 #
@@ -78,15 +78,15 @@ jobs:
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.write("TAG=%s\n" % r["tagName"])
               env.write("PUBLISHED=%s\n" % r["publishedAt"])
-              env.write("CIA=%s\n" % ("1" if "FireRed3DS-Forwarder.cia" in names else ""))
+              env.write("CIA=%s\n" % ("1" if "LeafGreen3DS-Forwarder.cia" in names else ""))
           EOF
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "FireRed3DS-*-Windows.zip" --dir release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "LeafGreen3DS-*-Windows.zip" --dir release
 
       - name: Assemble the site
         run: |
-          python tools/build_site.py --windows-zip release/FireRed3DS-${TAG}-Windows.zip --tag "$TAG" \
+          python tools/build_site.py --windows-zip release/LeafGreen3DS-${TAG}-Windows.zip --tag "$TAG" \
             --published-at "$PUBLISHED" --notes release/notes.md ${CIA:+--cia} --out _site
-          python tools/release_audit.py --zip _site/payload/FireRed3DS-WebPayload.zip --web-payload --strict
+          python tools/release_audit.py --zip _site/payload/LeafGreen3DS-WebPayload.zip --web-payload --strict
 
       - uses: actions/upload-pages-artifact@v3
         with:
