@@ -13,3 +13,13 @@ __pycache__/
 3ds_port/assets/artwork/logo.png
 # release outputs (tools/build_release.py)
 /dist/
+
+# game data / build outputs — never commit
+*.pak
+*.3dsx
+*.cia
+*.smdh
+*.recipe
+*.zip
+_site/
+release/

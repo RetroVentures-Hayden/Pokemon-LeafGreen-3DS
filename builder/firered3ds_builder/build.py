@@ -13,7 +13,7 @@ from pathlib import Path
 from . import pak
 from .errors import BuilderError
 from .recipe import Recipe, RecipeError, build_entry, recipe_rom_sha1
-from .rom import Rom, game_for_code, load_rom
+from .rom import ROM_PROFILES, Rom, game_for_code, load_rom
 from .voxel import run_generators
 from .vtree import build_tree
 
@@ -121,7 +121,19 @@ def build_pack(rom_path: Path, payload: Payload, out_pak: Path, progress=None,
     payload.check(need_executables=False)
     report(0.0, "Checking the ROM")
     if rom is None:
-        rom = load_rom(rom_path)
+        # Accept any ROM this payload actually has a variant for (a future
+        # LeafGreen language/revision payload enables its cartridge with no
+        # code change), plus the built-in profiles.
+        supported = list(ROM_PROFILES.values())
+        for variant in payload.variants():
+            try:
+                if variant.recipe.is_file():
+                    sha = recipe_rom_sha1(variant.recipe)
+                    if sha not in supported:
+                        supported.append(sha)
+            except (OSError, ValueError, KeyError, RecipeError):
+                continue
+        rom = load_rom(rom_path, tuple(supported))
     payload = payload.for_rom(rom.sha1)
     try:
         recipe = Recipe.load(payload.recipe)

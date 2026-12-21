@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find, in another language's FireRed ROM, the text of the English build.
+"""Find, in another language's FireRed/LeafGreen ROM, the text of the English build.
 
     python tools/lang/lang_overlay.py --tree C:/fr3ds/upstream --en-rom <English ROM> \
         --rom <language ROM> --out C:/fr3ds/lang/es/overlay
@@ -54,7 +54,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "port_common"))
 
 ROM_BASE = 0x08000000
-LANG_CODES = {"BPRJ": "ja", "BPRS": "es", "BPRD": "de", "BPRF": "fr", "BPRI": "it", "BPRE": "en"}
+LANG_CODES = {"BPRJ": "ja", "BPRS": "es", "BPRD": "de", "BPRF": "fr", "BPRI": "it", "BPRE": "en",
+              "BPGJ": "ja", "BPGS": "es", "BPGD": "de", "BPGF": "fr", "BPGI": "it", "BPGE": "en"}
+# The English ROM each language ROM must be aligned against: same game.
+ENGLISH_CODE = {"BPR": "BPRE", "BPG": "BPGE"}
 EOS = 0xFF
 MAX_SCAN = 400        # occurrences of a search key looked at before giving up
 
@@ -270,7 +273,9 @@ def blob_symbols(port: Path) -> list[Symbol]:
 
 def load_regions(port: Path) -> list[Region]:
     romfs = port / "romfs"
-    exe = nm_symbols(port / "firered3ds.elf")
+    elf = next((port / name for name in ("firered3ds.elf", "leafgreen3ds.elf")
+                if (port / name).is_file()), port / "firered3ds.elf")
+    exe = nm_symbols(elf)
     bases = [(exe["__ctr_gamedata"], exe["__ctr_gamedata_end"]),
              (exe["__ctr_script_blob"], exe["__ctr_script_blob_end"])]
     regions = []
@@ -757,8 +762,12 @@ def main() -> None:
     en = args.en_rom.read_bytes()
     xx = args.rom.read_bytes()
     code = xx[0xAC:0xB0].decode("ascii", "replace")
-    if code not in LANG_CODES or en[0xAC:0xB0] != b"BPRE":
-        raise SystemExit("lang_overlay: expected an English FireRed and another language's (got %s)" % code)
+    en_code = en[0xAC:0xB0].decode("ascii", "replace")
+    if code not in LANG_CODES or LANG_CODES[code] == "en" \
+            or ENGLISH_CODE.get(code[:3]) != en_code:
+        raise SystemExit("lang_overlay: expected the English ROM of the same game "
+                         "(BPRE for FireRed, BPGE for LeafGreen) and another "
+                         "language's (got en=%s, rom=%s)" % (en_code, code))
     lang = LANG_CODES[code]
     log("%s ROM (%s)" % (lang, code))
     sys.path.insert(0, str(ROOT / "builder"))

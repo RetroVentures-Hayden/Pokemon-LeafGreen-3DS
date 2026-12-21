@@ -41,7 +41,7 @@
   <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true"><path d="M82 14C46 16 20 38 16 78c40-4 62-30 66-64z" fill="#57c96b"/><path d="M20 80C34 56 54 36 78 20" stroke="#0d1f14" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
   <h1>Pokémon LeafGreen 3DS</h1>
   <p class="tag">The LeafGreen variant of Pokémon FireRed 3DS — Kanto on both 3DS screens, in a voxel world.</p>
-  <span class="badge">Work in progress — no player install yet</span>
+  <span class="badge">Working — tested on original 3DS XL · first release being prepared</span>
 </header>
 
 <section>
@@ -58,12 +58,21 @@
 
 <section>
   <h2>Check your ROM</h2>
-  <p>The LeafGreen build targets exactly one cartridge:</p>
+  <p>Every LeafGreen cartridge is recognised below. One builds today; the rest are
+  named exactly so you know where yours stands:</p>
   <table>
-    <tr><th scope="row">Cartridge</th><td>Pokémon LeafGreen (USA, Rev 1), English</td></tr>
-    <tr><th scope="row">SHA-1</th><td><code>7862c67bdecbe21d1d69ce082ce34327e1c6ed5e</code></td></tr>
-    <tr><th scope="row">Label stamp</th><td>A stamp on the cartridge label ending in <strong>B</strong> means Rev 1 (ending in A means Rev 0). The hash check below is the final proof.</td></tr>
+    <tr><th>Cartridge</th><th>Language</th><th>Status</th></tr>
+    <tr><td>LeafGreen (USA, Europe, Rev 1) <code>BPGE</code></td><td>English</td><td>✅ Supported</td></tr>
+    <tr><td>LeafGreen (USA, Europe, Rev 0) <code>BPGE</code></td><td>English</td><td>Recognised — needs its own build variant</td></tr>
+    <tr><td>Blattgrüne Edition (Germany) <code>BPGD</code></td><td>German</td><td>Recognised — language build not made yet</td></tr>
+    <tr><td>Edición Verde Hoja (Spain) <code>BPGS</code></td><td>Spanish</td><td>Recognised — language build not made yet</td></tr>
+    <tr><td>Version Vert Feuille (France) <code>BPGF</code></td><td>French</td><td>Recognised — language build not made yet</td></tr>
+    <tr><td>Versione Verde Foglia (Italy) <code>BPGI</code></td><td>Italian</td><td>Recognised — language build not made yet</td></tr>
+    <tr><td>Pocket Monsters LeafGreen (Japan, Rev 0 + Rev 1) <code>BPGJ</code></td><td>Japanese</td><td>Recognised — needs extra engine work (text/font)</td></tr>
   </table>
+  <p>Supported SHA-1: <code>7862c67bdecbe21d1d69ce082ce34327e1c6ed5e</code>.
+  Label stamp: ending in <strong>A</strong> means Rev 1, no letter means Rev 0.
+  The hash check below is the final proof.</p>
   <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose your ROM file">
     <strong>Choose your ROM file, or drop it here</strong>
     A clean <code>.gba</code> dump of your own LeafGreen cartridge.
@@ -78,12 +87,13 @@
 <section>
   <h2>Status — read this before expecting a download</h2>
   <ul>
-    <li><strong>No player install exists yet.</strong> The engine builds and packages from the
-    fork, but the data-pack recipe and builder support that turn a player's LeafGreen ROM
-    into an install are still in progress. There are no LeafGreen releases to download yet,
-    and the upstream web builder still only accepts FireRed ROMs.</li>
-    <li><strong>HOME Menu banner</strong> still shows the FireRed logo.</li>
-    <li><strong>Runtime is untested on real hardware</strong> so far.</li>
+    <li><strong>It works.</strong> The engine builds with LeafGreen's own title, icon and
+    install folder, the builder recognises a LeafGreen USA Rev 1 ROM and installs to
+    <code>3ds/leafgreen3ds/</code>, and the build boots and runs on a real original
+    3DS XL (tested 2026-12-20).</li>
+    <li><strong>First packaged release is being prepared</strong> (web builder + Windows
+    builder). Until it is published, installing means building from source — see the
+    <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#install-players">README</a>.</li>
     <li>Renewed wild-Pokémon tables still use the FireRed encounters; LeafGreen's own are planned.</li>
     <li>LeafGreen support was requested upstream in
     <a href="https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS/issues/15">issue #15</a>
@@ -94,11 +104,11 @@
 </section>
 
 <section>
-  <h2>How installation will work</h2>
-  <p>When the LeafGreen builder lands, it will mirror the original: pick your ROM in the
+  <h2>How installation works</h2>
+  <p>It mirrors the original: pick your ROM in the
   browser, the game data is built on your device, and you copy one folder to your SD card.
-  It will need a 3DS / 2DS family console with custom firmware (Luma3DS) and the
-  Homebrew Launcher. The planned layout, separate from any FireRed install on the same card:</p>
+  It needs a 3DS / 2DS family console with custom firmware (Luma3DS) and the
+  Homebrew Launcher. The layout, separate from any FireRed install on the same card:</p>
   <pre>SD:/
 └── 3ds/
     ├── dspfirm.cdc            (for sound on a 3DS, dumped from your own console)
@@ -107,7 +117,7 @@
         ├── LeafGreen3DS.smdh
         ├── leafgreen3ds.pak
         └── leafgreen3ds.sav   (your save, GBA format)</pre>
-  <p>An optional forwarder CIA (UniqueId <code>0x1EAF3</code>) will add a HOME Menu icon.</p>
+  <p>An optional forwarder CIA (UniqueId <code>0x1EAF3</code>) adds a HOME Menu icon.</p>
   <p>Developers can build the engine from source today — see
   <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#build-developers">Build (developers)</a>
   in the fork's README.</p>
@@ -132,6 +142,18 @@
 "use strict";
 const LEAFGREEN_REV1 = "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e";
 const FIRERED_REV1   = "dd5945db9b930750cb39d00c84da8571feebf417";
+// Every other LeafGreen cartridge (No-Intro SHA-1s): recognised by name,
+// with why it cannot build yet. Mirrors builder LEAFGREEN_VARIANTS.
+const LEAFGREEN_VARIANTS = {
+  "574fa542ffebb14be69902d1d36f1ec0a4afd71e": ["Pokémon LeafGreen (USA, Europe, Rev 0)", "Rev 0 needs its own build variant; only Rev 1 is built so far"],
+  "0802d1fb185ee3ed48d9a22afb25e66424076dac": ["Pokémon Blattgrüne Edition (Germany)", "the German build has not been made/tested yet"],
+  "f9ebee5d228cb695f18ef2ced41630a09fa9eb05": ["Pokémon Edición Verde Hoja (Spain)", "the Spanish build has not been made/tested yet"],
+  "4b5758c14d0a07b70ef3ef0bd7fa5e7ce6978672": ["Pokémon Version Vert Feuille (France)", "the French build has not been made/tested yet"],
+  "a1dfea1493d26d1f024be8ba1de3d193fcfc651e": ["Pokémon Versione Verde Foglia (Italy)", "the Italian build has not been made/tested yet"],
+  "5946f1b59e8d71cc61249661464d864185c92a5f": ["Pocket Monsters LeafGreen (Japan, Rev 0)", "Japanese needs extra engine work first (text encoding, font, keyboard)"],
+  "de9d5a844f9bfb63a4448cccd4a2d186ecf455c3": ["Pocket Monsters LeafGreen (Japan, Rev 1)", "Japanese needs extra engine work first (text encoding, font, keyboard)"],
+  "62b9fc77549dbc67032eb6cbd0ea6ad3b825690f": ["Pokémon LeafGreen (USA, Europe, Rev 10, Switch)", "that is the Nintendo Switch re-release ROM, not a GBA cartridge dump"]
+};
 const MAX_BYTES = 64 * 1048576; // a GBA dump is at most 32 MiB; refuse huge files before reading them into memory
 const drop = document.getElementById("drop");
 const input = document.getElementById("file");
@@ -183,13 +205,18 @@ async function check(file, extraCount) {
     if (hash === LEAFGREEN_REV1) {
       show("ok", "✅ <strong>That's the one.</strong> Pokémon LeafGreen (USA, Rev 1) — SHA-1 matches.<br>" +
         "Keep this dump safe: it's exactly what the LeafGreen builder will need when it lands." + note);
+    } else if (LEAFGREEN_VARIANTS[hash]) {
+      const v = LEAFGREEN_VARIANTS[hash];
+      show("info", "ℹ️ Recognised: <strong>" + esc(v[0]) + "</strong> — a real LeafGreen cartridge, " +
+        "but not supported yet: " + esc(v[1]) + ".<br>" +
+        "Supported today: LeafGreen (USA, Europe, Rev 1), SHA-1 <code>" + LEAFGREEN_REV1 + "</code>." + note);
     } else if (hash === FIRERED_REV1) {
       show("info", "ℹ️ That's Pokémon <strong>FireRed</strong> (USA, Rev 1), not LeafGreen.<br>" +
         "It works with the original project's web builder today — see the link above." + note);
     } else {
       show("no", "❌ <strong>No match.</strong> SHA-1 <code>" + hash + "</code> (" + fmtSize(file.size) + ").<br>" +
         "The build needs a clean dump of LeafGreen (USA, Rev 1): <code>" + LEAFGREEN_REV1 + "</code>.<br>" +
-        "A Rev 0 cartridge (label stamp ending in A), another region/language, a patched ROM, " +
+        "A patched ROM, a bad dump, " +
         "or a headered/trimmed dump will all hash differently. The file extension doesn't matter — only the contents do." + note);
     }
   } catch (e) {

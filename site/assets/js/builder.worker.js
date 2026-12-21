@@ -136,6 +136,10 @@ async function run({ base, rom, romName, followers }) {
     throw new Failure("payload_missing", "", "unknown web manifest");
   }
   const zip = await download(base + "payload/FireRed3DS-WebPayload.zip?v=" + encodeURIComponent(manifest.releaseTag), "payload");
+  // Install location comes from the manifest (LeafGreen: 3ds/leafgreen3ds),
+  // never hardcoded per game here.
+  const installDir = "/sd/" + manifest.install.dir;
+  const pakPath = installDir + "/" + manifest.install.files[2];
   py.FS.mkdirTree("/fr3ds");
   py.FS.writeFile("/fr3ds/payload.zip", zip);
   post({ type: "log", line: "payload: " + py.runPython(UNPACK) });
@@ -154,9 +158,11 @@ async function run({ base, rom, romName, followers }) {
   post({ type: "phase", phase: "data" });
   py.globals.set("js_progress", (stage, fraction, message) => post({ type: "progress", stage, fraction, message }));
   py.globals.set("rom_path", "/rom/" + name);
+  py.globals.set("pak_path", pakPath);
+  py.globals.set("install_dir", installDir);
   const built = JSON.parse(py.runPython(`
 from firered3ds_builder.web import run_web_build
-run_web_build(rom_path, "/fr3ds/payload", "/sd/3ds/firered3ds/firered3ds.pak", js_progress, "/fr3ds/web-manifest.json")
+run_web_build(rom_path, "/fr3ds/payload", pak_path, js_progress, "/fr3ds/web-manifest.json")
 `));
   py.FS.unlink("/rom/" + name);
   if (!built.ok) throw new Failure(built.error.code, built.error.message, built.error.hint);
@@ -164,7 +170,7 @@ run_web_build(rom_path, "/fr3ds/payload", "/sd/3ds/firered3ds/firered3ds.pak", j
   py.globals.set("rom_sha1", built.result.romSha1);
   py.runPython(`
 from firered3ds_builder.web import copy_executables
-copy_executables("/fr3ds/payload", rom_sha1, "/sd/3ds/firered3ds")
+copy_executables("/fr3ds/payload", rom_sha1, install_dir)
 `);
 
   let followersOk = false;
@@ -180,7 +186,7 @@ copy_executables("/fr3ds/payload", rom_sha1, "/sd/3ds/firered3ds")
       const res = JSON.parse(py.runPython(`
 import shutil
 from firered3ds_builder.web import run_web_followers
-_res = run_web_followers("/cache", "/sd/3ds/firered3ds", js_progress)
+_res = run_web_followers("/cache", install_dir, js_progress)
 shutil.rmtree("/cache", ignore_errors=True)
 _res
 `));

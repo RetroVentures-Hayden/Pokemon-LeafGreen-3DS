@@ -168,6 +168,40 @@ class RomTests(unittest.TestCase):
             loaded = romlib.load_rom(self._write(tmp, bytes(data)))
             self.assertEqual((loaded.code, loaded.sha1), ("BPGE", sha))
 
+    def test_leafgreen_all_variants_recognised(self):
+        # Every LeafGreen cartridge (No-Intro hashes) is in the registry,
+        # exactly one is supported today, all map to the LeafGreen identity.
+        variants = romlib.LEAFGREEN_VARIANTS
+        self.assertEqual(len(variants), 9)
+        supported = [v for v in variants.values() if v["status"] == "supported"]
+        self.assertEqual([v["name"] for v in supported],
+                         ["Pokemon LeafGreen (USA, Europe, Rev 1)"])
+        self.assertIn(romlib.LEAFGREEN_SHA1, variants)
+        for sha, v in variants.items():
+            self.assertRegex(sha, r"^[0-9a-f]{40}$")
+            self.assertEqual(romlib.game_for_code(v["code"])["app_dir"], "leafgreen3ds")
+            if v["status"] != "supported":
+                self.assertTrue(v["reason"], v["name"])
+
+    def test_leafgreen_variant_refused_with_reason(self):
+        # Synthetic fixture standing in for e.g. the German cartridge:
+        # recognised by hash, refused by name with the reason, never built.
+        data = bytearray(b"\xff" * romlib.ROM_SIZE)
+        data[0xA0:0xB0] = b"POKEMON LEAFBPGD"
+        sha = hashlib.sha1(data).hexdigest()
+        fake = {sha: {"name": "Pokemon Blattgruene Edition (Germany)", "code": "BPGD",
+                      "language": "German", "status": "recognised",
+                      "reason": "the German build has not been made/tested yet"}}
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict(romlib.LEAFGREEN_VARIANTS, fake):
+            with self.assertRaises(BuilderError) as ctx:
+                romlib.load_rom(self._write(tmp, bytes(data)))
+            self.assertIn("Blattgruene", str(ctx.exception))
+            self.assertIn("not supported yet", str(ctx.exception))
+            # Once a payload variant exists for it, the same ROM is accepted.
+            loaded = romlib.load_rom(self._write(tmp, bytes(data)), (sha,))
+            self.assertEqual((loaded.code, loaded.sha1), ("BPGD", sha))
+
     def test_zip_must_hold_one_rom(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "r.zip"

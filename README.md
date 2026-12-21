@@ -16,12 +16,13 @@ decompilation on the technical groundwork of
 **This repository and its releases do not contain the game.** You need your
 own dump of your own Pokémon LeafGreen cartridge.
 
-**Status:** the LeafGreen engine builds and packages from this tree
-(`GAME_VERSION=LEAFGREEN`, a development build with its data embedded), with
-its own title, ROM identity and SD-card folder. What does not exist yet is
-the player-facing half: the data-pack recipe and builder support for a
-LeafGreen ROM are still in progress, so there is nothing to install yet —
-see [Install (players)](#install-players). The original project's website
+**Status:** working. The LeafGreen engine builds from this tree
+(`GAME_VERSION=LEAFGREEN`) with its own title, icon, ROM identity and
+SD-card folder, the builder recognises a LeafGreen USA Rev 1 ROM and
+installs to `3ds/leafgreen3ds/`, and the build **boots and runs on a real
+original 3DS XL** (tested 2026-12-20). The first packaged release is being
+prepared; until it is published, players build from source — see
+[Install (players)](#install-players). The original project's website
 and web builder (FireRed only) are at
 [nachogonzalez2001.github.io/Pokemon-FireRed-3DS](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/).
 
@@ -112,23 +113,40 @@ that passes in 24 minutes, or stays off - OPTIONS > DAY/NIGHT):
 
 ## Install (players)
 
-**There is no player install of LeafGreen yet.** The LeafGreen engine builds
-and packages from this tree (see [Build (developers)](#build-developers)),
-but the step that turns a player's own LeafGreen ROM into the game's data
-pack — the recipe, and the builder wiring that consumes it — is still in
-progress:
+You need: a 3DS / 2DS family console with custom firmware (Luma3DS), and
+your own dump of your own Pokémon LeafGreen (USA, Rev 1) cartridge — check
+it first with the [web ROM checker](#web-rom-checker) above. Tested on an
+original 3DS XL; other models run the same build but have not all been
+tested yet.
 
-- The builder in `builder/`, and the upstream web builder, still only accept
-  Pokémon FireRed ROMs. Pointing one at a LeafGreen ROM gets a polite
-  refusal, not a LeafGreen install.
-- There are no LeafGreen releases to download here yet.
+The first packaged release (web builder + Windows builder ZIP) is being
+prepared. Once published, installing is:
 
-When the install exists it will use LeafGreen's own identity, separate from
-any FireRed install on the same card: folder `/3ds/leafgreen3ds/`,
-executable `LeafGreen3DS.3dsx`, data pack `leafgreen3ds.pak`, save
+1. Open the web builder (or run the Windows builder) and choose your
+   LeafGreen ROM. It is hashed and read on your device only — never uploaded.
+2. Copy the resulting `3ds/leafgreen3ds/` folder to the root of your SD
+   card, merging with the `3ds` folder already there.
+3. Start **Pokémon LeafGreen 3DS** from the Homebrew Launcher, or install
+   the forwarder CIA once with FBI for a HOME Menu icon.
+
+Until the release is published, the same install can be made from source:
+build the engine (see [Build (developers)](#build-developers)), then run
+the builder in `builder/` against your ROM (see `builder/README.md`).
+
+LeafGreen installs under its own identity, separate from any FireRed
+install on the same card: folder `/3ds/leafgreen3ds/`, executable
+`LeafGreen3DS.3dsx`, data pack `leafgreen3ds.pak`, save
 `leafgreen3ds.sav`, and a forwarder CIA with its own title ID (UniqueId
-`0x1EAF3`). Like the original it will need a 3DS / 2DS family console with
-custom firmware (Luma3DS).
+`0x1EAF3`). Updating never overwrites your save; keep a copy anyway.
+
+### Known limitations
+
+- Only the USA/Europe Rev 1 cartridge builds today (see
+  [Target ROM](#target-rom)). Every other LeafGreen cartridge is recognised
+  by hash and refused by name with the reason, never mis-built.
+- Renewed wild Pokémon tables are still the original game's encounters in
+  the LeafGreen build (see Features).
+- Screenshots above are from the FireRed build of the same engine.
 
 For the finished, installable FireRed version, see the original project,
 [NachoGonzalez2001/Pokemon-FireRed-3DS](https://github.com/NachoGonzalez2001/Pokemon-FireRed-3DS),
@@ -145,16 +163,31 @@ OPTIONS (3D FOLLOWER).
 
 ### Target ROM
 
-The LeafGreen build is made for one cartridge:
+Every LeafGreen cartridge ever released is recognised by SHA-1 (No-Intro
+hashes; all 16 MiB; there is no Korean LeafGreen, and the USA/Europe English
+cartridge is one ROM). One builds today; the rest are recognised and refused
+by name until their build variant is made and tested:
 
-| Cartridge | Language | SHA-1 |
-|---|---|---|
-| Pokémon LeafGreen (USA, Rev 1) | English | `7862c67bdecbe21d1d69ce082ce34327e1c6ed5e` |
+| Cartridge | Code | Language | SHA-1 | Status |
+|---|---|---|---|---|
+| Pokémon LeafGreen (USA, Europe, Rev 1) | `BPGE` | English | `7862c67bdecbe21d1d69ce082ce34327e1c6ed5e` | ✅ Supported, tested on OG 3DS XL |
+| Pokémon LeafGreen (USA, Europe, Rev 0) | `BPGE` | English | `574fa542ffebb14be69902d1d36f1ec0a4afd71e` | Recognised — needs its own recipe/executable variant |
+| Pokémon Blattgrüne Edition (Germany) | `BPGD` | German | `0802d1fb185ee3ed48d9a22afb25e66424076dac` | Recognised — language build not made yet |
+| Pokémon Edición Verde Hoja (Spain) | `BPGS` | Spanish | `f9ebee5d228cb695f18ef2ced41630a09fa9eb05` | Recognised — language build not made yet |
+| Pokémon Version Vert Feuille (France) | `BPGF` | French | `4b5758c14d0a07b70ef3ef0bd7fa5e7ce6978672` | Recognised — language build not made yet |
+| Pokémon Versione Verde Foglia (Italy) | `BPGI` | Italian | `a1dfea1493d26d1f024be8ba1de3d193fcfc651e` | Recognised — language build not made yet |
+| Pocket Monsters LeafGreen (Japan, Rev 0) | `BPGJ` | Japanese | `5946f1b59e8d71cc61249661464d864185c92a5f` | Recognised — needs engine work (text/font) |
+| Pocket Monsters LeafGreen (Japan, Rev 1) | `BPGJ` | Japanese | `de9d5a844f9bfb63a4448cccd4a2d186ecf455c3` | Recognised — needs engine work (text/font) |
+| Pokémon LeafGreen (USA, Europe, Rev 10, Switch) | `BPGE` | English | `62b9fc77549dbc67032eb6cbd0ea6ad3b825690f` | Recognised — Switch re-release ROM, not a cartridge dump |
 
-All the game's text, names and pictures come from your ROM. Other LeafGreen
-languages are not wired up yet: the per-language build route of the original
-project aligns another language's FireRed ROM against the English FireRed
-ROM, so it does not carry over to LeafGreen as it stands.
+All the game's text, names and pictures come from your ROM. The German,
+Spanish, French and Italian builds follow the original project's
+per-language route (align that language's ROM against the English ROM with
+`tools/lang/lang_overlay.py`, now LeafGreen-aware), then ship as payload
+variants; each needs its cartridge ROM on the build machine and a hardware
+test before it can be called supported. Japanese additionally needs text
+encoding/font/keyboard work and port UI text. A release payload variant for
+any recognised ROM enables it in the builder with no code change.
 
 ## Build (developers)
 

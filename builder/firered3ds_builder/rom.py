@@ -1,12 +1,15 @@
 """Recognise the player's ROM.
 
-Clean Pokémon FireRed (USA) rev 1 (BPRE) and LeafGreen (USA) rev 1 (BPGE)
-dumps (16 MiB, by SHA-1) are recognised: the revisions the ports are built
-from. Building still requires a recipe and executable made for the same ROM
-(a payload variant whose recipe carries that ROM's SHA-1). A trimmed dump
-(trailing 0xFF removed) is padded back before it is checked; a .zip holding
-a single .gba is opened directly. The ROM is only ever read into memory: it
-is never copied, written or sent anywhere.
+Clean Pokémon FireRed (USA) rev 1 (BPRE) and LeafGreen (USA, Europe) rev 1
+(BPGE) dumps (16 MiB, by SHA-1) are recognised: the revisions the ports are
+built from. Every other LeafGreen cartridge (all countries/revisions) is
+also recognised by hash — see LEAFGREEN_VARIANTS — and refused with a clear
+message until a release ships a payload variant (recipe + executable) made
+from that exact ROM, at which point its SHA-1 joins the supported list and
+it builds like the others. A trimmed dump (trailing 0xFF removed) is padded
+back before it is checked; a .zip holding a single .gba is opened directly.
+The ROM is only ever read into memory: it is never copied, written or sent
+anywhere.
 """
 
 from __future__ import annotations
@@ -33,6 +36,52 @@ ROM_PROFILES = {
     "BPRI": "66a9d415205321376b4318534c0dce5f69d28362",
     "BPRJ": "7c7107b87c3ccf6e3dbceb9cf80ceeffb25a1857",
 }
+# Every LeafGreen cartridge ever released, by SHA-1. Fingerprints:
+# libretro-database/metadat/no-intro/Nintendo - Game Boy Advance.dat
+# (No-Intro), cross-checked against gbhwdb.gekkio.fi cartridge variants.
+# All are 16 MiB. There is no Korean LeafGreen. The USA/Europe English
+# cartridge is one ROM (BPGE; some European boards are stamped AGB-BPGP-1
+# but carry the same BPGE ROM). "status" is what the builder does today:
+# supported = builds now; the rest are recognised and refused with the
+# reason, until a release payload variant is made from that ROM.
+LEAFGREEN_VARIANTS = {
+    "7862c67bdecbe21d1d69ce082ce34327e1c6ed5e": {
+        "name": "Pokemon LeafGreen (USA, Europe, Rev 1)", "code": "BPGE",
+        "language": "English", "status": "supported", "reason": ""},
+    "574fa542ffebb14be69902d1d36f1ec0a4afd71e": {
+        "name": "Pokemon LeafGreen (USA, Europe, Rev 0)", "code": "BPGE",
+        "language": "English", "status": "recognised",
+        "reason": "Rev 0 needs its own recipe/executable variant; only Rev 1 is built so far"},
+    "0802d1fb185ee3ed48d9a22afb25e66424076dac": {
+        "name": "Pokemon Blattgruene Edition (Germany)", "code": "BPGD",
+        "language": "German", "status": "recognised",
+        "reason": "the German build has not been made/tested yet (language overlay route)"},
+    "f9ebee5d228cb695f18ef2ced41630a09fa9eb05": {
+        "name": "Pokemon Edicion Verde Hoja (Spain)", "code": "BPGS",
+        "language": "Spanish", "status": "recognised",
+        "reason": "the Spanish build has not been made/tested yet (language overlay route)"},
+    "4b5758c14d0a07b70ef3ef0bd7fa5e7ce6978672": {
+        "name": "Pokemon Version Vert Feuille (France)", "code": "BPGF",
+        "language": "French", "status": "recognised",
+        "reason": "the French build has not been made/tested yet (language overlay route)"},
+    "a1dfea1493d26d1f024be8ba1de3d193fcfc651e": {
+        "name": "Pokemon Versione Verde Foglia (Italy)", "code": "BPGI",
+        "language": "Italian", "status": "recognised",
+        "reason": "the Italian build has not been made/tested yet (language overlay route)"},
+    "5946f1b59e8d71cc61249661464d864185c92a5f": {
+        "name": "Pocket Monsters LeafGreen (Japan, Rev 0)", "code": "BPGJ",
+        "language": "Japanese", "status": "recognised",
+        "reason": "Japanese needs extra engine work first (text encoding, font, keyboard, port UI text)"},
+    "de9d5a844f9bfb63a4448cccd4a2d186ecf455c3": {
+        "name": "Pocket Monsters LeafGreen (Japan, Rev 1)", "code": "BPGJ",
+        "language": "Japanese", "status": "recognised",
+        "reason": "Japanese needs extra engine work first (text encoding, font, keyboard, port UI text)"},
+    "62b9fc77549dbc67032eb6cbd0ea6ad3b825690f": {
+        "name": "Pokemon LeafGreen (USA, Europe, Rev 10, Switch)", "code": "BPGE",
+        "language": "English", "status": "recognised",
+        "reason": "that is the Nintendo Switch re-release ROM, not a GBA cartridge dump; "
+                  "use a dump of your GBA cartridge (Rev 1)"},
+}
 ROM_SIZE = 16 * 1024 * 1024
 
 # Install identity per game, matching the executable's compiled-in paths
@@ -47,6 +96,8 @@ GAMES = {
 }
 for _lang in ("BPRS", "BPRF", "BPRD", "BPRI", "BPRJ"):
     GAMES[_lang] = GAMES["BPRE"]
+for _lang in ("BPGS", "BPGF", "BPGD", "BPGI", "BPGJ"):
+    GAMES[_lang] = GAMES["BPGE"]
 
 
 def game_for_code(code: str) -> dict:
@@ -61,7 +112,12 @@ KNOWN_CODES = {
     "BPRD": "Pokemon FireRed (Germany)",
     "BPRF": "Pokemon FireRed (France)",
     "BPRI": "Pokemon FireRed (Italy)",
-    "BPGE": "Pokemon LeafGreen (USA, Rev 1)",
+    "BPGE": "Pokemon LeafGreen (USA, Europe, Rev 1)",
+    "BPGJ": "Pocket Monsters LeafGreen (Japan)",
+    "BPGS": "Pokemon LeafGreen (Spain)",
+    "BPGD": "Pokemon LeafGreen (Germany)",
+    "BPGF": "Pokemon LeafGreen (France)",
+    "BPGI": "Pokemon LeafGreen (Italy)",
     "BPEE": "Pokemon Emerald",
     "AXVE": "Pokemon Ruby",
     "AXPE": "Pokemon Sapphire",
@@ -111,6 +167,15 @@ def check_rom_bytes(data: bytes, source: Path, supported: tuple[str, ...] | None
     if supported is None:
         supported = tuple(ROM_PROFILES.values())
     if sha1 not in supported:
+        variant = LEAFGREEN_VARIANTS.get(sha1)
+        if variant is not None:
+            # A real LeafGreen cartridge this release cannot build yet:
+            # name it exactly and say why, never mis-build it.
+            raise BuilderError(
+                "This is %s — recognised, but not supported yet." % variant["name"],
+                "Why: %s. Supported today: Pokemon LeafGreen (USA, Europe, Rev 1), "
+                "SHA-1 %s." % (variant["reason"], LEAFGREEN_SHA1),
+                code="rom_variant_unsupported")
         codes = [c for c, s in ROM_PROFILES.items() if s in supported] or ["BPRE"]
         names = " or ".join(KNOWN_CODES[c] for c in codes)
         what = KNOWN_CODES.get(code)
