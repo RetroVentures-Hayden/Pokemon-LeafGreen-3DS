@@ -45,7 +45,7 @@ temporary files are removed even when a step fails.
 
 The website (`site/`, published on GitHub Pages by `.github/workflows/site.yml`)
 runs this same package in the browser (Pyodide, in a Web Worker) from
-`FireRed3DS-WebPayload.zip`, through
+`LeafGreen3DS-WebPayload.zip`, through
 `web.run_web_build(rom, payload, out_pak, progress, manifest)`. The only
 difference with the desktop build is that the voxel generators run in-process
 (`voxel.run_step_inprocess`): each script gets fresh sibling modules, argv,

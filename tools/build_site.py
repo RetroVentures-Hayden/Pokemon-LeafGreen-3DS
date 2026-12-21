@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Assemble the website (site/) with a release's web builder files.
 
-    python tools/build_site.py --windows-zip dist/FireRed3DS-v0.5.1-Windows.zip \
-        --tag v0.5.1 [--published-at 2026-11-14T19:14:30Z] [--notes dist/RELEASE_NOTES.md] \
+    python tools/build_site.py --windows-zip dist/LeafGreen3DS-v0.1.0-Windows.zip \
+        --tag v0.1.0 [--game leafgreen] [--published-at 2026-11-14T19:14:30Z] [--notes dist/RELEASE_NOTES.md] \
         [--cia] [--out build/site]
 
 The output is a static site, ready for GitHub Pages (.github/workflows/site.yml
@@ -10,7 +10,7 @@ runs this on every release):
 
 * the pages and scripts of site/;
 * img/: the project's icon, logo and screenshots (docs/screenshots);
-* payload/: FireRed3DS-WebPayload.zip and web-manifest.json, made by
+* payload/: <Game>3DS-WebPayload.zip and web-manifest.json, made by
   tools/build_web_payload.py from the payload/ folder of the release's Windows
   ZIP, and release.json (the version, its date, highlights and notes, links).
 
@@ -38,8 +38,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_web_payload  # noqa: E402
 
-REPO = "NachoGonzalez2001/Pokemon-FireRed-3DS"
-APP = "FireRed3DS"
+import game_config  # noqa: E402
+
+GAME = game_config.get(None)
+REPO = GAME["repo"]
+APP = GAME["app"]
 
 
 def inline(text: str) -> str:
@@ -113,14 +116,14 @@ def highlights(notes: str) -> list[str]:
     return out
 
 
-def images(out: Path) -> None:
+def images(out: Path, game: dict) -> None:
     img = out / "img"
     (img / "screenshots").mkdir(parents=True, exist_ok=True)
     for path in sorted((ROOT / "docs" / "screenshots").glob("*.png")):
         shutil.copy2(path, img / "screenshots" / path.name)
     art = ROOT / "3ds_port" / "assets" / "artwork"
-    Image.open(art / "icon_large.png").convert("RGBA").resize((128, 128), Image.LANCZOS).save(img / "icon.png", optimize=True)
-    logo = Image.open(art / "FireRed 3DS.png").convert("RGBA")
+    Image.open(art / game["icon_large"]).convert("RGBA").resize((128, 128), Image.LANCZOS).save(img / "icon.png", optimize=True)
+    logo = Image.open(art / (game["logo"] or game["icon_large"])).convert("RGBA")
     logo = logo.resize((1200, round(1200 * logo.height / logo.width)), Image.LANCZOS)
     logo.save(img / "logo.webp", quality=88, method=6)
     og = Image.new("RGBA", (1200, 630), (255, 248, 241, 255))
@@ -142,29 +145,35 @@ def payload_from_zip(windows_zip: Path, work: Path) -> Path:
 
 
 def main() -> None:
+    global GAME, APP
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
-    src.add_argument("--windows-zip", type=Path, help="the release's FireRed3DS-v<version>-Windows.zip")
+    src.add_argument("--windows-zip", type=Path, help="the release's <Game>3DS-v<version>-Windows.zip")
     src.add_argument("--payload", type=Path, help="a release's payload/ folder")
     ap.add_argument("--tag", required=True, help="the release's tag, e.g. v0.5.1")
     ap.add_argument("--published-at", default="", help="the release's date (ISO 8601)")
     ap.add_argument("--notes", type=Path, help="the release notes (Markdown)")
     ap.add_argument("--cia", action="store_true", help="the release has %s-Forwarder.cia" % APP)
-    ap.add_argument("--repo", default=REPO)
+    game_config.add_argument(ap)
+    ap.add_argument("--repo", default=None, help="default: the game's repo")
     ap.add_argument("--out", type=Path, default=ROOT / "build" / "site")
     args = ap.parse_args()
+    GAME = game_config.get(args.game)
+    APP = GAME["app"]
+    if args.repo is None:
+        args.repo = GAME["repo"]
 
     out = args.out
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "site", out)
-    images(out)
+    images(out, GAME)
 
     version = args.tag.lstrip("v")
     cia_name = APP + "-Forwarder.cia" if args.cia else None
     with tempfile.TemporaryDirectory() as tmp:
         payload = args.payload or payload_from_zip(args.windows_zip, Path(tmp))
-        build_web_payload.build(payload, version, out / "payload", cia_name)
+        build_web_payload.build(payload, version, out / "payload", cia_name, game=GAME["key"])
 
     download = "https://github.com/%s/releases/download/%s/" % (args.repo, args.tag)
     notes = args.notes.read_text(encoding="utf-8") if args.notes else ""

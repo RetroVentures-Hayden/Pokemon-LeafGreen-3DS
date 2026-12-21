@@ -4,7 +4,7 @@
 Run it on the public repository, on an export directory or on a release ZIP:
 
     python tools/release_audit.py --repo . --strict
-    python tools/release_audit.py --zip dist/FireRed3DS-v0.1.0-Windows.zip --strict
+    python tools/release_audit.py --zip dist/LeafGreen3DS-v0.1.0-Windows.zip --strict
     python tools/release_audit.py --repo . --strict --rom baserom.gba
 
 What fails the audit:
@@ -276,7 +276,7 @@ WEB_PAYLOAD_DIRS = ("payload/", "python/", "licenses/")
 
 
 def audit_web_payload(entries) -> list[Finding]:
-    """The release contract of FireRed3DS-WebPayload.zip (see
+    """The release contract of <Game>3DS-WebPayload.zip (see
     builder/firered3ds_builder/webmanifest.py), on top of the generic checks."""
     import json
     sys.path.insert(0, str(HERE.parent / "builder"))
@@ -319,7 +319,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rom", type=Path, default=None,
                     help="also fail on any run of this ROM's bytes (local use only)")
     ap.add_argument("--web-payload", action="store_true",
-                    help="the ZIP is FireRed3DS-WebPayload.zip: also check its manifest and hashes")
+                    help="the ZIP is <Game>3DS-WebPayload.zip: also check its manifest and hashes")
     args = ap.parse_args(argv)
     if args.web_payload and not args.zip:
         ap.error("--web-payload needs --zip")

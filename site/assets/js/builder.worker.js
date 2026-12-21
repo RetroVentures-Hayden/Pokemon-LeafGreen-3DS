@@ -2,7 +2,7 @@
 
    Runs the project's own builder (builder/firered3ds_builder, the same code
    as the Windows builder) under Pyodide, on the files of this version's
-   FireRed3DS-WebPayload.zip, served by this site next to its
+   LeafGreen3DS-WebPayload.zip, served by this site next to its
    web-manifest.json. The ROM arrives from the page, lives only in this
    worker's memory, and the ZIP for the SD card goes back to the page.
 
@@ -135,7 +135,7 @@ async function run({ base, rom, romName, followers }) {
   if (manifest.schemaVersion !== 1 || manifest.kind !== "firered3ds-web-payload") {
     throw new Failure("payload_missing", "", "unknown web manifest");
   }
-  const zip = await download(base + "payload/FireRed3DS-WebPayload.zip?v=" + encodeURIComponent(manifest.releaseTag), "payload");
+  const zip = await download(base + "payload/LeafGreen3DS-WebPayload.zip?v=" + encodeURIComponent(manifest.releaseTag), "payload");
   // Install location comes from the manifest (LeafGreen: 3ds/leafgreen3ds),
   // never hardcoded per game here.
   const installDir = "/sd/" + manifest.install.dir;

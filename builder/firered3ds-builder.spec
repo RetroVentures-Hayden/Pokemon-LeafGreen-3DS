@@ -1,6 +1,8 @@
 # PyInstaller spec: one folder, windowed, no UPX (fewer antivirus false positives).
 # Built by tools/build_release.py; run from the builder/ directory.
 # -*- mode: python ; coding: utf-8 -*-
+import os
+APP = os.environ.get("GAME3DS_APP", "LeafGreen3DS")
 
 a = Analysis(
     ["firered3ds-builder.py"],
@@ -20,8 +22,8 @@ a = Analysis(
 pyz = PYZ(a.pure)
 # The window, and a console twin for the command line and for running the
 # bundled generator scripts (a windowed executable has no stdout).
-gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name="FireRed3DS-Builder",
+gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name=APP + "-Builder",
           debug=False, strip=False, upx=False, console=False)
 cli = EXE(pyz, a.scripts, [], exclude_binaries=True, name="firered3ds-builder-cli",
           debug=False, strip=False, upx=False, console=True)
-coll = COLLECT(gui, cli, a.binaries, a.datas, strip=False, upx=False, name="FireRed3DS-Builder")
+coll = COLLECT(gui, cli, a.binaries, a.datas, strip=False, upx=False, name=APP + "-Builder")

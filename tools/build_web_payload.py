@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Make the web builder's payload: FireRed3DS-WebPayload.zip and web-manifest.json.
+"""Make the web builder's payload: <Game>3DS-WebPayload.zip and web-manifest.json.
 
-    python tools/build_web_payload.py --payload dist/FireRed3DS-v0.5.1-Windows/payload \
-        --version 0.5.1 [--cia FireRed3DS-Forwarder.cia] [--out dist]
+    python tools/build_web_payload.py --payload dist/LeafGreen3DS-v0.1.0-Windows/payload \
+        --version 0.1.0 [--game leafgreen] [--cia LeafGreen3DS-Forwarder.cia] [--out dist]
     python tools/build_web_payload.py --synthetic DIR
 
 The website (site/) runs the builder's own Python package under Pyodide in the
@@ -36,14 +36,18 @@ from firered3ds_builder import pak, webmanifest  # noqa: E402
 from firered3ds_builder.recipe import Recipe  # noqa: E402
 from firered3ds_builder.rom import KNOWN_CODES, ROM_PROFILES  # noqa: E402
 
-APP = "FireRed3DS"
+sys.path.insert(0, str(ROOT / "tools"))
+import game_config  # noqa: E402
+
+GAME = game_config.get(None)
+APP = GAME["app"]
 PACKAGE = ROOT / "builder" / "firered3ds_builder"
 # The desktop front ends are of no use in a browser (tkinter, the SD card).
 DESKTOP_ONLY = {"gui.py", "install.py", "cli.py", "__main__.py"}
 LICENSES = [(ROOT / "NOTICE.md", "licenses/NOTICE.md"),
             (ROOT / "3ds_port" / "src" / "voxel" / "NOTICE.md", "licenses/voxel-NOTICE.md")]
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-LANG_NAMES = {"BPRS": "es", "BPRF": "fr", "BPRI": "it", "BPRD": "de", "BPRJ": "ja"}
+LANG_NAMES = GAME["lang_codes"]
 
 
 def sha256(data: bytes) -> str:
@@ -77,25 +81,25 @@ def _ref(files: dict[str, bytes], path: str, release_asset: str | None = None) -
 def _rom_info(sha1: str, folder: str) -> dict:
     code = next((c for c, s in ROM_PROFILES.items() if s == sha1), None)
     if code is None:
-        code = next((c for c, lang in LANG_NAMES.items() if lang == folder), "BPRE")
-    return {"sha1": sha1, "code": code, "name": KNOWN_CODES.get(code, "Pokemon FireRed").replace("Pokemon", "Pokémon")}
+        code = next((c for c, lang in LANG_NAMES.items() if lang == folder), GAME["english_code"])
+    return {"sha1": sha1, "code": code, "name": KNOWN_CODES.get(code, "Pokemon " + GAME["app"].replace("3DS", "")).replace("Pokemon", "Pokémon")}
 
 
 def make_manifest(files: dict[str, bytes], version: str, tag: str, cia_name: str | None = None) -> dict:
-    recipe = Recipe.from_bytes(files["payload/firered3ds.recipe"])
+    recipe = Recipe.from_bytes(files["payload/" + GAME["recipe_name"]])
     assets = {
         "threeDsx": _ref(files, "payload/%s.3dsx" % APP, "%s.3dsx" % APP),
         "smdh": _ref(files, "payload/%s.smdh" % APP, "%s.smdh" % APP),
-        "recipe": _ref(files, "payload/firered3ds.recipe", None),
+        "recipe": _ref(files, "payload/" + GAME["recipe_name"], None),
         "ciaForwarder": None if not cia_name else {
             "releaseAsset": cia_name,
-            "target": "sdmc:/%s/%s" % (webmanifest.INSTALL_DIR, webmanifest.INSTALL_FILES[0])},
+            "target": "sdmc:/3ds/%s/%s.3dsx" % (GAME["app_dir"], APP)},
     }
     variants = []
     folders = sorted({p.split("/")[1] for p in files
-                      if p.startswith("payload/") and p.count("/") == 2 and p.endswith("/firered3ds.recipe")})
+                      if p.startswith("payload/") and p.count("/") == 2 and p.endswith("/" + GAME["recipe_name"])})
     for folder in folders:
-        sub = Recipe.from_bytes(files["payload/%s/firered3ds.recipe" % folder])
+        sub = Recipe.from_bytes(files["payload/%s/%s" % (folder, GAME["recipe_name"])])
         variants.append({
             "rom": _rom_info(sub.rom_sha1, folder),
             "dataAbi": "%08x" % sub.engine_abi,
@@ -103,7 +107,7 @@ def make_manifest(files: dict[str, bytes], version: str, tag: str, cia_name: str
             "assets": {
                 "threeDsx": _ref(files, "payload/%s/%s.3dsx" % (folder, APP), "%s-%s.3dsx" % (APP, folder)),
                 "smdh": _ref(files, "payload/%s/%s.smdh" % (folder, APP), "%s-%s.smdh" % (APP, folder)),
-                "recipe": _ref(files, "payload/%s/firered3ds.recipe" % folder, None),
+                "recipe": _ref(files, "payload/%s/%s" % (folder, GAME["recipe_name"]), None),
             },
         })
     manifest = {
@@ -116,7 +120,8 @@ def make_manifest(files: dict[str, bytes], version: str, tag: str, cia_name: str
         "packSchema": pak.SCHEMA,
         "supportedRoms": [_rom_info(recipe.rom_sha1, "")],
         "entrypoint": dict(webmanifest.ENTRYPOINT),
-        "install": {"dir": webmanifest.INSTALL_DIR, "files": list(webmanifest.INSTALL_FILES)},
+        "install": {"dir": "3ds/" + GAME["app_dir"],
+                    "files": [APP + ".3dsx", APP + ".smdh", GAME["pak_name"]]},
         "assets": assets,
         "files": [_ref(files, path) for path in sorted(files)],
     }
@@ -140,12 +145,18 @@ def manifest_bytes(manifest: dict) -> bytes:
     return (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def build(payload: Path, version: str, out: Path, cia_name: str | None = None, licenses=None) -> dict:
-    """Write <out>/FireRed3DS-WebPayload.zip and <out>/web-manifest.json."""
+def build(payload: Path, version: str, out: Path, cia_name: str | None = None, licenses=None,
+          game: str | None = None) -> dict:
+    if game is not None:
+        global GAME, APP, LANG_NAMES
+        GAME = game_config.get(game)
+        APP = GAME["app"]
+        LANG_NAMES = GAME["lang_codes"]
+    """Write <out>/<Game>3DS-WebPayload.zip and <out>/web-manifest.json."""
     files = collect(payload, licenses)
     manifest = make_manifest(files, version, "v" + version.lstrip("v"), cia_name)
     out.mkdir(parents=True, exist_ok=True)
-    zip_path = out / webmanifest.PAYLOAD_NAME
+    zip_path = out / (APP + "-WebPayload.zip")
     write_zip(zip_path, files, manifest)
     manifest_path = out / webmanifest.MANIFEST_NAME
     manifest_path.write_bytes(manifest_bytes(manifest))
@@ -220,7 +231,7 @@ def _synthetic_variant(folder: Path, rom: bytes, release: str) -> None:
     recipe = Recipe(engine_abi=pak.engine_abi(items), rom_sha1=_h.sha1(full).hexdigest(), release=release,
                     entries=entries, generated=generated, inputs=inputs, vtree=vtree)
     folder.mkdir(parents=True, exist_ok=True)
-    recipe.save(folder / "firered3ds.recipe")
+    recipe.save(folder / GAME["recipe_name"])
     (folder / ("%s.3dsx" % APP)).write_bytes(b"3DSX" + bytes([len(folder.name)]) * 60)
     (folder / ("%s.smdh" % APP)).write_bytes(b"SMDH" + bytes([len(folder.name)]) * 60)
 
@@ -230,7 +241,8 @@ def make_synthetic(root: Path) -> dict:
     ROMs, the ZIP and the manifest."""
     root = Path(root)
     payload = root / "payload"
-    rom_en, rom_es = _synthetic_rom(b"BPRE", 0x1234567), _synthetic_rom(b"BPRS", 0x7654321)
+    rom_en, rom_es = (_synthetic_rom(GAME["synthetic_codes"][0], 0x1234567),
+                      _synthetic_rom(GAME["synthetic_codes"][1], 0x7654321))
     _synthetic_variant(payload, rom_en, "v0.0.0-synthetic")
     _synthetic_variant(payload / "es", rom_es, "v0.0.0-synthetic")
     scripts = payload / "voxelgen" / "scripts"
@@ -251,7 +263,12 @@ def main() -> None:
     ap.add_argument("--cia", help="the release asset name of the HOME Menu forwarder, if there is one")
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
     ap.add_argument("--synthetic", type=Path, metavar="DIR", help="write a synthetic payload into DIR")
+    game_config.add_argument(ap)
     args = ap.parse_args()
+    global GAME, APP, LANG_NAMES
+    GAME = game_config.get(args.game)
+    APP = GAME["app"]
+    LANG_NAMES = GAME["lang_codes"]
     if args.synthetic:
         out = make_synthetic(args.synthetic)
         print("synthetic ROMs: %s, %s" % (out["rom"], out["rom_es"]))

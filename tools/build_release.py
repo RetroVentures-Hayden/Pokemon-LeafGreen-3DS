@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Assemble a Pokémon FireRed 3DS release.
+"""Assemble a Pokémon LeafGreen 3DS release (--game firered for FireRed).
 
     python tools/build_release.py --version 0.1.0 --rom baserom.gba [--tree C:/fr3ds/upstream]
 
 Before it, in the build tree (tools/bootstrap.py, then devkitPro's make in
 <tree>/3ds_port): `make all` (the staging the recipe is cut from) and
-`make release` (dist/FireRed3DS.3dsx and .smdh, engine files only).
+`make release` (dist/<Game>3DS.3dsx and .smdh, engine files only; the
+tree must be built with the matching GAME_VERSION).
 
 Steps (each can be skipped when its output is already there):
 
@@ -14,11 +15,11 @@ Steps (each can be skipped when its output is already there):
 3. the standalone builder (PyInstaller, one folder, no UPX), or with
    --python-builder the builder as Python sources (needs Python 3.11+ and
    Pillow on the player's computer);
-4. dist/FireRed3DS-v<version>-Windows.zip with the builder, the payload,
+4. dist/<Game>3DS-v<version>-Windows.zip with the builder, the payload,
    README.txt and LICENSES/;
-5. the standalone dist/FireRed3DS.3dsx and .smdh (a quick update of the
+5. the standalone dist/<Game>3DS.3dsx and .smdh (a quick update of the
    executable when the data ABI did not change), and the HOME Menu forwarder
-   dist/FireRed3DS-Forwarder.cia when 3ds_port/forwarder/dist has one;
+   dist/<Game>3DS-Forwarder.cia when 3ds_port/forwarder/dist has one;
 6. tools/release_audit.py over the ZIP (and a scan for any run of the ROM's
    bytes), then SHA256SUMS.txt over every release asset.
 
@@ -39,7 +40,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-APP = "FireRed3DS"
+sys.path.insert(0, str(ROOT / "tools"))
+import game_config  # noqa: E402
+
+GAME = game_config.get(None)
+APP = GAME["app"]
 CIA_NAME = APP + "-Forwarder.cia"
 GENERATORS = ["fr_gen_relief.py", "fr_gen_trees.py", "fr_export_buildings.py"]
 VOXELGEN_FILES = ["src/voxel/voxel_props_table.h"]
@@ -109,6 +114,7 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    game_config.add_argument(ap)
     ap.add_argument("--version", required=True)
     ap.add_argument("--rom", type=Path, required=True)
     ap.add_argument("--tree", type=Path, default=Path("C:/fr3ds/upstream"), help="the build tree")
@@ -121,6 +127,10 @@ def main() -> None:
                          "make all release) is --lang-root/CODE/tree. Repeat for each language.")
     ap.add_argument("--lang-root", type=Path, default=Path("C:/fr3ds/lang"))
     args = ap.parse_args()
+    global GAME, APP, CIA_NAME
+    GAME = game_config.get(args.game)
+    APP = GAME["app"]
+    CIA_NAME = APP + "-Forwarder.cia"
     langs = []
     for spec in args.lang:
         code, _, rom = spec.partition("=")
@@ -142,14 +152,14 @@ def main() -> None:
             sys.exit("%s is missing: run make release in %s first" % (port / "dist" / name, port))
 
     DIST.mkdir(parents=True, exist_ok=True)
-    recipe = DIST / "firered3ds.recipe"
+    recipe = DIST / GAME["recipe_name"]
     if not args.skip_recipe:
         run([sys.executable, ROOT / "tools/gen_recipe.py", "--romfs", port / "romfs", "--rom", args.rom,
              "--decomp", args.tree, "--out", recipe, "--release", tag,
              "--elf", port / "build/gamedata_image.elf", "--nm", args.nm,
              "--report", DIST / "recipe-literal-report.txt"])
     for code, rom, tree in langs:
-        lang_recipe = DIST / ("firered3ds-%s.recipe" % code)
+        lang_recipe = DIST / ("%s-%s.recipe" % (GAME["app_dir"], code))
         if not args.skip_recipe:
             lport = tree / "3ds_port"
             run([sys.executable, ROOT / "tools/gen_recipe.py", "--romfs", lport / "romfs", "--rom", rom,
@@ -167,7 +177,7 @@ def main() -> None:
     payload.mkdir(parents=True)
     for name in (APP + ".3dsx", APP + ".smdh"):
         shutil.copy2(port / "dist" / name, payload / name)
-    shutil.copy2(recipe, payload / "firered3ds.recipe")
+    shutil.copy2(recipe, payload / GAME["recipe_name"])
     for code, rom, tree in langs:
         # payload/<code>/: the language's executable and the recipe made from its ROM
         # (the builder picks it by the ROM's SHA-1; the voxel generators are shared).
@@ -175,7 +185,7 @@ def main() -> None:
         sub.mkdir()
         for name in (APP + ".3dsx", APP + ".smdh"):
             shutil.copy2(tree / "3ds_port" / "dist" / name, sub / name)
-        shutil.copy2(DIST / ("firered3ds-%s.recipe" % code), sub / "firered3ds.recipe")
+        shutil.copy2(DIST / ("%s-%s.recipe" % (GAME["app_dir"], code)), sub / GAME["recipe_name"])
     scripts, external = local_closure(port / "scripts", GENERATORS)
     (payload / "voxelgen" / "scripts").mkdir(parents=True)
     for name in scripts:
@@ -193,12 +203,19 @@ def main() -> None:
         build = ROOT / "builder" / "build"
         build.mkdir(parents=True, exist_ok=True)
         (build / "hidden-imports.txt").write_text("\n".join(sorted(external)) + "\n", encoding="utf-8")
+        import os
+        os.environ["GAME3DS_APP"] = APP
         run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
              "--distpath", build / "dist", "--workpath", build / "pyi", "firered3ds-builder.spec"],
             cwd=ROOT / "builder")
         shutil.copytree(build / "dist" / (APP + "-Builder"), release, dirs_exist_ok=True)
 
-    shutil.copy2(ROOT / "builder" / "README-release.txt", release / "README.txt")
+    readme = (ROOT / "builder" / "README-release.txt").read_text(encoding="utf-8")
+    for token, value in (("{TITLE}", GAME["title"]), ("{GAME}", GAME["game_name"]),
+                         ("{APP}", APP), ("{APP_DIR}", GAME["app_dir"]),
+                         ("{PAK}", GAME["pak_name"]), ("{ROM_LIST}", GAME["rom_list"])):
+        readme = readme.replace(token, value)
+    (release / "README.txt").write_text(readme, encoding="utf-8")
     licenses = release / "LICENSES"
     licenses.mkdir()
     shutil.copy2(ROOT / "NOTICE.md", licenses / "NOTICE.md")

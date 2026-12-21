@@ -1,5 +1,5 @@
 """Tests for the web builder's side of the builder: in-process generators, the
-web entry point, web-manifest.json and FireRed3DS-WebPayload.zip. Synthetic
+web entry point, web-manifest.json and LeafGreen3DS-WebPayload.zip. Synthetic
 data only: no ROM is needed and none may ever be committed.
 
 Run: python -m unittest discover -s builder/tests
@@ -255,7 +255,7 @@ class ManifestTests(SyntheticPayloadMixin, unittest.TestCase):
         manifest = webmanifest.validate(self.manifest())
         self.assertEqual(manifest["schemaVersion"], webmanifest.SCHEMA_VERSION)
         self.assertIsNone(manifest["assets"]["ciaForwarder"])
-        self.assertEqual(manifest["assets"]["threeDsx"]["releaseAsset"], "FireRed3DS.3dsx")
+        self.assertEqual(manifest["assets"]["threeDsx"]["releaseAsset"], "LeafGreen3DS.3dsx")
         self.assertEqual(manifest["install"]["files"], ["LeafGreen3DS.3dsx", "LeafGreen3DS.smdh", "leafgreen3ds.pak"])
         # the manifest attached next to the ZIP is the one inside it
         self.assertEqual(json.loads(self.synthetic["manifest"].read_text()), manifest)
@@ -283,8 +283,8 @@ class ManifestTests(SyntheticPayloadMixin, unittest.TestCase):
         manifest = self.manifest()
         self.assertEqual(len(manifest["supportedRoms"]), 1)
         [variant] = manifest["variants"]
-        self.assertEqual(variant["assets"]["threeDsx"]["path"], "payload/es/FireRed3DS.3dsx")
-        self.assertEqual(variant["assets"]["threeDsx"]["releaseAsset"], "FireRed3DS-es.3dsx")
+        self.assertEqual(variant["assets"]["threeDsx"]["path"], "payload/es/LeafGreen3DS.3dsx")
+        self.assertEqual(variant["assets"]["threeDsx"]["releaseAsset"], "LeafGreen3DS-es.3dsx")
         shas = [v["rom"]["sha1"] for v in webmanifest.rom_variants(manifest)]
         self.assertEqual(shas, [manifest["supportedRoms"][0]["sha1"], variant["rom"]["sha1"]])
 
@@ -304,8 +304,8 @@ class ManifestTests(SyntheticPayloadMixin, unittest.TestCase):
 
     def test_cia_forwarder_is_described_when_present(self):
         files = build_web_payload.collect(self.synthetic["payload"])
-        manifest = build_web_payload.make_manifest(files, "1.0.0", "v1.0.0", "FireRed3DS-Forwarder.cia")
-        self.assertEqual(manifest["assets"]["ciaForwarder"]["releaseAsset"], "FireRed3DS-Forwarder.cia")
+        manifest = build_web_payload.make_manifest(files, "1.0.0", "v1.0.0", "LeafGreen3DS-Forwarder.cia")
+        self.assertEqual(manifest["assets"]["ciaForwarder"]["releaseAsset"], "LeafGreen3DS-Forwarder.cia")
         self.assertEqual(manifest["assets"]["ciaForwarder"]["target"], "sdmc:/3ds/leafgreen3ds/LeafGreen3DS.3dsx")
 
 
@@ -317,7 +317,7 @@ class WebPayloadContentsTests(SyntheticPayloadMixin, unittest.TestCase):
     def test_layout(self):
         names = self.names()
         self.assertIn("web-manifest.json", names)
-        for required in ("payload/FireRed3DS.3dsx", "payload/FireRed3DS.smdh", "payload/firered3ds.recipe",
+        for required in ("payload/LeafGreen3DS.3dsx", "payload/LeafGreen3DS.smdh", "payload/leafgreen3ds.recipe",
                          "python/firered3ds_builder/web.py", "python/firered3ds_builder/voxel.py",
                          "licenses/NOTICE.md"):
             self.assertIn(required, names)
@@ -350,10 +350,10 @@ class WebPayloadContentsTests(SyntheticPayloadMixin, unittest.TestCase):
         with zipfile.ZipFile(self.synthetic["zip"]) as src, zipfile.ZipFile(bad, "w") as dst:
             for name in src.namelist():
                 data = src.read(name)
-                if name == "payload/FireRed3DS.smdh":
+                if name == "payload/LeafGreen3DS.smdh":
                     data += b"!"
                 dst.writestr(name, data)
-            dst.writestr("payload/firered3ds.pak", pak.MAGIC + b"\0" * 56)
+            dst.writestr("payload/leafgreen3ds.pak", pak.MAGIC + b"\0" * 56)
         entries = release_audit.zip_files(bad)
         rules = {f.rule for f in release_audit.audit_web_payload(entries)}
         self.assertIn("web-payload-hash-mismatch", rules)
@@ -365,7 +365,7 @@ class WebPayloadContentsTests(SyntheticPayloadMixin, unittest.TestCase):
     def test_release_audit_requires_the_manifest(self):
         bad = self.tmp / "nomanifest.zip"
         with zipfile.ZipFile(bad, "w") as dst:
-            dst.writestr("payload/FireRed3DS.3dsx", b"x")
+            dst.writestr("payload/LeafGreen3DS.3dsx", b"x")
         rules = {f.rule for f in release_audit.audit_web_payload(release_audit.zip_files(bad))}
         self.assertEqual(rules, {"web-manifest-missing"})
 

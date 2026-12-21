@@ -1,6 +1,6 @@
 """web-manifest.json: the contract between a release and the web builder.
 
-Every release carries `FireRed3DS-WebPayload.zip`, and next to it the same
+Every release carries `<Game>3DS-WebPayload.zip`, and next to it the same
 `web-manifest.json` as a separate small asset so the website can read a
 release's capabilities without downloading the payload. Layout of the ZIP:
 
@@ -33,7 +33,7 @@ import re
 SCHEMA_VERSION = 1
 KIND = "firered3ds-web-payload"
 MANIFEST_NAME = "web-manifest.json"
-PAYLOAD_NAME = "FireRed3DS-WebPayload.zip"
+PAYLOAD_NAME = "LeafGreen3DS-WebPayload.zip"
 ENTRYPOINT = {"pythonPath": "python", "module": "firered3ds_builder.web",
               "function": "run_web_build", "apiVersion": 1}
 INSTALL_DIR = "3ds/leafgreen3ds"
