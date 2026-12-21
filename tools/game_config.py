@@ -15,7 +15,7 @@ GAMES = {
         "recipe_name": "leafgreen3ds.recipe",
         "pak_name": "leafgreen3ds.pak",
         "icon_large": "leafgreen_icon_large.png",
-        "logo": None,                        # no wide logo yet; icon stands in
+        "logo": "LeafGreen 3DS.png",
         "repo": "RetroVentures-Hayden/Pokemon-LeafGreen-3DS",
         "english_code": "BPGE",
         "lang_codes": {"BPGS": "es", "BPGF": "fr", "BPGI": "it",

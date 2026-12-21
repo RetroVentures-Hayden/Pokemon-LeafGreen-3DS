@@ -21,16 +21,17 @@ own dump of your own Pokémon LeafGreen cartridge.
 SD-card folder, the builder recognises a LeafGreen USA Rev 1 ROM and
 installs to `3ds/leafgreen3ds/`, and the build **boots and runs on a real
 original 3DS XL** (tested 2026-12-20). The first packaged release is being
-prepared; until it is published, players build from source — see
-[Install (players)](#install-players). The original project's website
-and web builder (FireRed only) are at
-[nachogonzalez2001.github.io/Pokemon-FireRed-3DS](https://nachogonzalez2001.github.io/Pokemon-FireRed-3DS/).
+prepared as **v0.1.0-leafgreen** (see [CHANGELOG.md](CHANGELOG.md)); until
+it is published, players build from source — see
+[Install (players)](#install-players).
 
-## Web ROM checker
+## Web checker & builder (one page)
 
 [retroventures-hayden.github.io/Pokemon-LeafGreen-3DS](https://retroventures-hayden.github.io/Pokemon-LeafGreen-3DS/)
-— check in your browser whether your LeafGreen dump is the exact Rev 1 the
-builder needs. Your file is hashed locally in your browser and never uploaded.
+— drop your LeafGreen dump once: the page identifies your exact cartridge
+variant (every country/revision is recognised) and, if it's the supported
+Rev 1, builds your ready-to-copy 3DS install pack right there in your
+browser. Your ROM is hashed and built locally and never uploaded.
 
 ## Screenshots
 

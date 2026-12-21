@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pokémon LeafGreen 3DS — ROM checker &amp; project page</title>
-<meta name="description" content="LeafGreen variant of Pokémon FireRed 3DS: check your own LeafGreen Rev 1 dump in your browser, and follow the build status.">
+<title>Pokémon LeafGreen 3DS — check &amp; build in your browser</title>
+<meta name="description" content="Drop your own LeafGreen dump once: this page identifies your cartridge variant and, if supported, builds your 3DS install pack right in your browser. Your ROM never leaves your device.">
 <style>
   :root{--bg:#0d1f14;--panel:#14291b;--panel2:#1a3523;--ink:#eaf5ec;--muted:#a9c8b0;--accent:#57c96b;--accent2:#2e7d46;--warn:#f2c14e;--bad:#ff7a6b;--line:#2a4a33}
   *{box-sizing:border-box}
@@ -33,6 +33,15 @@
   table{width:100%;border-collapse:collapse}
   td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   footer{color:var(--muted);font-size:.88rem;text-align:center;margin-top:32px}
+  .btn{display:inline-block;background:var(--accent2);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:focus-visible{outline:3px solid var(--warn);outline-offset:3px}
+  #builder{display:none;margin-top:16px}
+  #builder.show{display:block}
+  .bar{height:14px;background:#0a1a10;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:var(--accent);transition:width .3s}
+  #buildlog{background:#0a1a10;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:180px;overflow:auto;font-size:.82rem;white-space:pre-wrap}
+  .option{display:block;margin:12px 0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -57,9 +66,11 @@
 </section>
 
 <section>
-  <h2>Check your ROM</h2>
-  <p>Every LeafGreen cartridge is recognised below. One builds today; the rest are
-  named exactly so you know where yours stands:</p>
+  <h2>Check &amp; build — one drop</h2>
+  <p>Drop your ROM once. This page identifies your exact cartridge variant and,
+  if it's supported, builds your ready-to-copy 3DS install pack right here in
+  your browser. Every LeafGreen cartridge is recognised; one builds today, the
+  rest are named exactly so you know where yours stands:</p>
   <table>
     <tr><th>Cartridge</th><th>Language</th><th>Status</th></tr>
     <tr><td>LeafGreen (USA, Europe, Rev 1) <code>BPGE</code></td><td>English</td><td>✅ Supported</td></tr>
@@ -79,7 +90,31 @@
   </div>
   <input type="file" id="file" accept=".gba" hidden>
   <div id="result" role="status" aria-live="polite"></div>
-  <p class="privacy">🔒 Your ROM is read and hashed entirely in your browser, on your device.
+  <div id="builder">
+    <label class="option"><input type="checkbox" id="followers" checked>
+    Include the Pokémon that follows you (downloads its sprites, about 12 MB, from
+    <a href="https://github.com/PMDCollab/SpriteCollab">PMD SpriteCollab</a> while it builds;
+    without them the game works the same, without its follower).</label>
+    <button class="btn" id="build" disabled>Build my install pack</button>
+    <p class="privacy" id="buildnote">The first build downloads the builder (about 25 MB, kept by
+    your browser for later) and takes a few minutes. Keep this tab open while it works.</p>
+    <div class="bar" id="barwrap" hidden><div id="bar"></div></div>
+    <p id="buildstatus" role="status" aria-live="polite"></p>
+    <pre id="buildlog" hidden></pre>
+    <p><a class="btn" id="download" hidden download>Download the ZIP</a></p>
+    <div id="installsteps" hidden>
+      <h3>Copy it to your SD card</h3>
+      <ol>
+        <li>Extract the ZIP. It has one folder, <code>3ds</code>.</li>
+        <li>Copy that <code>3ds</code> folder to the root of your SD card and merge it with the
+        one there. Your save, <code>leafgreen3ds.sav</code>, is not in the ZIP and is not touched.</li>
+        <li>On a 3DS, make sure <code>sd:/3ds/dspfirm.cdc</code> is there (for sound).
+        On the Azahar emulator it isn't needed.</li>
+        <li>Start Pokémon LeafGreen 3DS from the Homebrew Launcher.</li>
+      </ol>
+    </div>
+  </div>
+  <p class="privacy">🔒 Your ROM is read, hashed and built entirely in your browser, on your device.
   It is <strong>never uploaded</strong> — this page makes no network requests with your file,
   and the file is discarded when you close the tab.</p>
 </section>
@@ -91,8 +126,10 @@
     install folder, the builder recognises a LeafGreen USA Rev 1 ROM and installs to
     <code>3ds/leafgreen3ds/</code>, and the build boots and runs on a real original
     3DS XL (tested 2026-12-20).</li>
-    <li><strong>First packaged release is being prepared</strong> (web builder + Windows
-    builder). Until it is published, installing means building from source — see the
+    <li><strong>First packaged release is being prepared.</strong> This page is the checker
+    <em>and</em> the builder in one: once the release payload is published next to it, a
+    supported ROM builds its install pack right here. Until then, installing means building
+    from source — see the
     <a href="https://github.com/RetroVentures-Hayden/Pokemon-LeafGreen-3DS#install-players">README</a>.</li>
     <li>Renewed wild-Pokémon tables still use the FireRed encounters; LeafGreen's own are planned.</li>
     <li>LeafGreen support was requested upstream in
@@ -158,7 +195,12 @@ const MAX_BYTES = 64 * 1048576; // a GBA dump is at most 32 MiB; refuse huge fil
 const drop = document.getElementById("drop");
 const input = document.getElementById("file");
 const result = document.getElementById("result");
+const builderBox = document.getElementById("builder");
+const buildBtn = document.getElementById("build");
 let checkSeq = 0;
+let supportedRom = null; // {bytes: ArrayBuffer, name} — kept only in this tab's memory
+let manifest = null;     // release payload manifest, when a release is published
+let building = false;
 
 function esc(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -181,8 +223,11 @@ function show(cls, html) {
 }
 
 async function check(file, extraCount) {
-  if (!file) return;
+  if (!file || building) return;
   const seq = ++checkSeq;
+  supportedRom = null;
+  builderBox.classList.remove("show");
+  buildBtn.disabled = true;
   if (!window.isSecureContext || !crypto.subtle) {
     show("info", "ℹ️ This checker needs a secure context (HTTPS, or a local file in a browser that allows it) " +
       "because it uses the browser's built-in hashing. Open this page over HTTPS and try again — " +
@@ -197,14 +242,21 @@ async function check(file, extraCount) {
   }
   show("info", "Hashing <code>" + esc(file.name) + "</code> on your device…");
   try {
-    const hash = await sha1Hex(await file.arrayBuffer());
+    const raw = new Uint8Array(await file.arrayBuffer());
+    // A trimmed dump: put its trailing 0xFF fill back before hashing/building.
+    const full = new Uint8Array(16 * 1048576).fill(0xff);
+    full.set(raw.subarray(0, full.length));
+    const hash = await sha1Hex(raw.length <= full.length ? full.buffer : raw.buffer);
     if (seq !== checkSeq) return; // a newer file was chosen while hashing
     const note = extraCount > 0
       ? "<br>Note: you gave " + (extraCount + 1) + " files; only the first was checked."
       : "";
     if (hash === LEAFGREEN_REV1) {
-      show("ok", "✅ <strong>That's the one.</strong> Pokémon LeafGreen (USA, Rev 1) — SHA-1 matches.<br>" +
-        "Keep this dump safe: it's exactly what the LeafGreen builder will need when it lands." + note);
+      supportedRom = { bytes: full.buffer, name: file.name };
+      show("ok", "✅ <strong>That's the one.</strong> Pokémon LeafGreen (USA, Europe, Rev 1) — SHA-1 matches, " +
+        "and it's supported. Build your install pack right here:" + note);
+      builderBox.classList.add("show");
+      refreshBuildButton();
     } else if (LEAFGREEN_VARIANTS[hash]) {
       const v = LEAFGREEN_VARIANTS[hash];
       show("info", "ℹ️ Recognised: <strong>" + esc(v[0]) + "</strong> — a real LeafGreen cartridge, " +
@@ -224,6 +276,139 @@ async function check(file, extraCount) {
     show("no", "❌ Couldn't read that file: " + esc(e && e.message ? e.message : e));
   }
 }
+
+/* --- builder (same worker protocol as site/assets/js/build.js) --------- */
+// The release payload (builder + game files, no ROM) is served next to this
+// page as payload/web-manifest.json once a release is published. Until then
+// the checker above still works and the build button explains itself.
+const buildStatus = document.getElementById("buildstatus");
+const buildLog = document.getElementById("buildlog");
+const barWrap = document.getElementById("barwrap");
+const bar = document.getElementById("bar");
+const downloadLink = document.getElementById("download");
+let downloadUrl = null;
+
+function refreshBuildButton() {
+  buildBtn.disabled = !(supportedRom && manifest && !building);
+  if (supportedRom && !manifest) {
+    buildStatus.textContent = "The builder payload isn't published yet — it ships with the " +
+      "first packaged release. Your ROM is verified and ready; check back at release.";
+  } else if (supportedRom && manifest) {
+    buildStatus.textContent = "Ready to build " + (manifest.releaseTag || "") + " from your ROM.";
+  }
+}
+
+fetch("payload/web-manifest.json", { cache: "no-cache" })
+  .then(r => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+  .then(m => {
+    if (m.schemaVersion !== 1 || m.kind !== "firered3ds-web-payload") throw new Error("unknown manifest");
+    manifest = m;
+    refreshBuildButton();
+  })
+  .catch(() => { manifest = null; refreshBuildButton(); });
+
+function blog(line) {
+  buildLog.hidden = false;
+  buildLog.textContent += line + "\n";
+  buildLog.scrollTop = buildLog.scrollHeight;
+}
+
+async function downloadFollowers(list, worker) {
+  const out = new Array(list.files.length);
+  let next = 0;
+  async function lane() {
+    while (next < list.files.length) {
+      const i = next++;
+      try {
+        const r = await fetch(list.source + list.files[i], { mode: "cors", credentials: "omit" });
+        out[i] = r.ok ? await r.arrayBuffer() : null;
+      } catch (e) { out[i] = null; }
+    }
+  }
+  await Promise.all(Array.from({ length: 12 }, lane));
+  const buffers = out.filter(b => b);
+  worker.postMessage({ type: "followers", files: list.files.map((p, i) => [p, out[i]]) }, buffers);
+}
+
+const PHASE_LABEL = { runtime: "Loading the builder", payload: "Downloading this version's files",
+  data: "Extracting the game data from your ROM", scenery: "Generating the 3D world",
+  verify: "Writing and checking the data pack", followers: "The Pokémon that follows you",
+  zip: "Preparing your ZIP" };
+
+buildBtn.addEventListener("click", () => {
+  if (!supportedRom || !manifest || building) return;
+  if (typeof Worker === "undefined" || !crypto.subtle) {
+    buildStatus.textContent = "❌ This browser can't run the builder (needs Web Workers + Web Crypto).";
+    return;
+  }
+  building = true;
+  buildBtn.disabled = true;
+  downloadLink.hidden = true;
+  document.getElementById("installsteps").hidden = true;
+  buildLog.textContent = "";
+  barWrap.hidden = false;
+  bar.style.width = "0%";
+  // Worker lives with the site assets; try the assembled-site layout first,
+  // then the repo layout (docs/ next to site/).
+  const workerUrls = ["assets/js/builder.worker.js", "../site/assets/js/builder.worker.js"];
+  let worker = null;
+  const startWorker = (idx) => {
+    worker = new Worker(new URL(workerUrls[idx], location.href), { type: "module" });
+    let started = false;
+    worker.onerror = (e) => {
+      if (!started && idx + 1 < workerUrls.length) { worker.terminate(); startWorker(idx + 1); return; }
+      building = false;
+      buildStatus.textContent = "❌ Builder failed to start: " + (e.message || "worker error");
+      refreshBuildButton();
+    };
+    worker.onmessage = (e) => {
+      started = true;
+      const m = e.data;
+      if (m.type === "log") blog(m.line);
+      else if (m.type === "phase") buildStatus.textContent = (PHASE_LABEL[m.phase] || m.phase) + "…";
+      else if (m.type === "progress") {
+        const pct = Math.round(Math.max(0, Math.min(1, m.fraction || 0)) * 100);
+        bar.style.width = pct + "%";
+        buildStatus.textContent = (PHASE_LABEL[m.stage] || m.stage || "Building") + "… " + pct + "%" +
+          (m.detail ? " (" + m.detail + ")" : "");
+      } else if (m.type === "followers-list") {
+        downloadFollowers(m, worker).catch(err => {
+          blog("followers: " + err);
+          worker.postMessage({ type: "followers", failed: true });
+        });
+      } else if (m.type === "done") {
+        building = false;
+        bar.style.width = "100%";
+        const tag = manifest.releaseTag || "";
+        const name = "LeafGreen3DS-" + tag + "-SD.zip";
+        if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+        downloadUrl = URL.createObjectURL(new Blob([m.zip], { type: "application/zip" }));
+        downloadLink.href = downloadUrl;
+        downloadLink.download = name;
+        downloadLink.hidden = false;
+        document.getElementById("installsteps").hidden = false;
+        buildStatus.textContent = "✅ Your game is ready: " + name + " (" +
+          (m.zip.byteLength / 1048576).toFixed(1) + " MB)" +
+          (document.getElementById("followers").checked && !m.followers
+            ? " — note: follower sprites couldn't be added this time." : "");
+        downloadLink.click();
+        worker.terminate();
+        refreshBuildButton();
+      } else if (m.type === "error") {
+        building = false;
+        blog("error: " + m.code + " " + (m.message || "") + " " + (m.hint || ""));
+        buildStatus.textContent = "❌ Build failed (" + m.code + "). " + (m.message || m.hint || "See technical log below.");
+        worker.terminate();
+        refreshBuildButton();
+      }
+    };
+    const rom = supportedRom.bytes.slice(0); // worker gets its own copy
+    worker.postMessage({ type: "start", base: new URL(".", location.href).href, rom,
+      romName: supportedRom.name, followers: document.getElementById("followers").checked }, [rom]);
+  };
+  startWorker(0);
+});
+window.addEventListener("beforeunload", (e) => { if (building) { e.preventDefault(); e.returnValue = ""; } });
 
 drop.addEventListener("click", () => input.click());
 drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });

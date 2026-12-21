@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble a Pokémon LeafGreen 3DS release (--game firered for FireRed).
 
-    python tools/build_release.py --version 0.1.0 --rom baserom.gba [--tree C:/fr3ds/upstream]
+    python tools/build_release.py --version 0.1.0-leafgreen --rom baserom.gba [--tree C:/fr3ds/upstream]
 
 Before it, in the build tree (tools/bootstrap.py, then devkitPro's make in
 <tree>/3ds_port): `make all` (the staging the recipe is cut from) and

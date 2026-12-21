@@ -167,6 +167,11 @@ def main() -> None:
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT / "site", out)
+    if GAME["key"] == "leafgreen":
+        # The combined checker + builder page is the public builder face;
+        # it expects payload/web-manifest.json beside it, which this
+        # assembly provides.
+        shutil.copy2(ROOT / "docs" / "index.html", out / "checker.html")
     images(out, GAME)
 
     version = args.tag.lstrip("v")
